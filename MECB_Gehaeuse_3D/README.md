@@ -20,6 +20,8 @@ der einteilige Rahmen 135 mm Bauhoehe.
 | MECB_Gehaeuse_wand_rechts.stl | rechte Seite, Lueftung                   |
 | MECB_Gehaeuse_deckel.stl      | Deckel mit Griffoeffnungen               |
 | MECB_Gehaeuse_probe.stl       | Testteil: ein Fuehrungskanal und ein Dom |
+| pruefe_geometrie.py           | automatischer Geometriecheck (s. unten)  |
+| screenshot_slot5_ecke.png     | rechte vordere Ecke: Saeule ueber Slot 5 |
 
 Jedes Druckteil liegt in seiner STL-Datei schon in Drucklage: z = 0 ist
 das Druckbett, x und y sind positiv.
@@ -203,7 +205,8 @@ Verschnitt-Tests (siehe CHANGES.txt):
 1. **Backplane auf die Dome des Bodens schrauben** (6x M3x8). Das muss
    zuerst geschehen: zwei der sechs Schrauben (x = 3.81, y = 3.81 und
    y = 96.012) liegen danach halb unter den Saeulen der Laengswaende
-   (Saeule bis x = 3.0), ein Schrauber kommt dort nicht mehr hin.
+   (Saeule bis x = 3.0, Unterkante 14 mm ueber der Backplane), ein
+   Schrauber kommt dort nicht mehr hin.
 2. **Karten einstecken**, solange noch keine Wand steht.
 3. **die beiden Waende** von oben aufsetzen und waagrecht von
    aussen in die Sockel des Bodens schrauben (je 2x M3x10 Senkkopf).
@@ -278,14 +281,39 @@ Nightly-Installation liegt in `OpenSCAD (Nightly)\`), unter Ubuntu
 als `openscad`. Die Aufrufe laufen unter Cygwin/Git Bash ebenso
 wie unter Ubuntu.
 
-## Verschnitt-Tests
+## Verschnitt-Tests (automatisch)
 
 Die Freigaengigkeit der Teile ist nicht geschaetzt, sondern mit
-Booleschen Verschnitten geprueft: je Teilepaar eine `intersection()`,
-dann das Volumen des Ergebnisses aus der STL-Datei berechnet. Volumen 0
-heisst beruehrende Flaeche (zulaessig), Volumen groesser 0 heisst
-Materialkonflikt. Die Skripte stehen nicht im Repository; der Aufruf
-steht in CHANGES.txt.
+Booleschen Verschnitten geprueft. Seit 2026-11-30 steht der komplette
+Check als Skript im Repository:
+
+```bash
+pip install trimesh manifold3d numpy networkx scipy
+python3 pruefe_geometrie.py
+```
+
+Laufzeit etwa 1 Minute, Rueckgabewert 0 = alles in Ordnung. Das Skript
+rendert jedes Teil mit OpenSCAD in Einbau- und Drucklage und prueft:
+
+1. jedes Teil ist ein geschlossener Koerper aus genau einem Stueck;
+2. jedes Druckteil liegt auf z = 0 im positiven x/y-Bereich, passt auf
+   ein 256-mm-Bett, und die STL-Datei im Repository stimmt mit der
+   Quelle ueberein (vergessenes Neu-Erzeugen faellt auf);
+3. kein Teil schneidet ein anderes oder die Hardware - Backplane,
+   Steckerleisten, Karten und die Winkelbuchse von Slot 5;
+4. die Montagewege sind frei: Waende und Deckel von oben, Seitenplatten
+   seitlich, Karten (ohne Deckel) nach oben heraus.
+
+Volumen 0 heisst beruehrende Flaeche (zulaessig), Volumen groesser
+0.01 mm3 heisst Materialkonflikt. Die Montagewege rechnet das Skript
+umgekehrt: statt das bewegte Teil ueber seinen Weg zu ziehen (bei den
+Waenden 20 Mio. Dreiecke, 5.5 Minuten), werden die Hindernisse in
+Gegenrichtung verschoben - mathematisch dasselbe, aber Boden und
+Hardware sind einfache Prismen.
+
+Die Hardware-Dummys sind Huellquader, keine Bauteilmodelle. Was nicht
+im Modell steht (z. B. die Hoehe der Bauteile am linken Rand), prueft
+auch das Skript nicht.
 
 ## Vor dem grossen Druck
 
@@ -293,5 +321,8 @@ Zwei Masse stehen nicht in den Gerbern des MECB-Repositories und sind
 daher am eigenen Aufbau zu pruefen - `STECKHOEHE` (Unterkante Karte
 ueber der Backplane, derzeit 13.5 mm aus DIN 41612) und
 `UEBERSTAND_SLOT5` (Winkelbuchse ueber der rechten Platinenkante,
-derzeit 6 mm mit Reserve). Deshalb zuerst `probe` drucken, Kartenkante,
+derzeit 6 mm; im Foto an der Oberkante der Buchse rund 6.2 mm
+gemessen, also ohne Reserve) sowie `SLOT5_H` (Hoehe dieser Buchse
+ueber der Backplane, 13 mm angenommen - die Saeulen der Waende beginnen
+1 mm darueber). Deshalb zuerst `probe` drucken, Kartenkante,
 Einfuehrtrichter und M3-Gewinde pruefen, dann die grossen Teile.

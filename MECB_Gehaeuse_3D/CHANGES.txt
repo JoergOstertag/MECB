@@ -607,3 +607,72 @@ STL: boden 63356.6, wand 66723.4, blende 29548.3, wand_rechts 35324.4,
 deckel 27693.3 mm3, alle bei z >= 0 und positiv in x/y; probe
 unveraendert (5294.5 mm3, Datei nicht neu eingecheckt). Gerechnet
 ohne Warnung, auch teil = "alle". Druck: TODO-Punkt 11.
+
+============================================================
+2026-11-30
+============================================================
+Geometriecheck: Saeulen der Waende kollidierten mit der Slot-5-
+Winkelbuchse; Senkung ohne Splitter; Pruefskript im Repository.
+
+Prompt: "Bitte checke die geometrie des Gehaeuse"
+
+BEFUND 1 (Fehler, behoben). Die Winkelbuchse von Slot 5 war im Modell
+nur als Ueberstand UEBERSTAND_SLOT5 vorhanden, nie als Koerper - die
+Verschnitt-Tests konnten sie also nicht finden. Aus dem Foto
+MECB_Backplane_Assembled_v1.2.jpg vermessen (Massstab 12.64 px/mm aus
+der Platinenhoehe 1262 px): Koerper ab x ~ 97.5, in y ~ 5.4..95.6,
+Eckflansche mit Muttern bis y ~ 0.9 bzw. 99.6. Die beiden RECHTEN
+Saeulen (x 96.8..105.8, y -0.6..8.4 bzw. 91.4..100.4, Unterkante
+z = 2 mm mit 45-Grad-Anlauf) sassen genau darauf. Verschnitt mit einem
+Buchsen-Quader: schon bei nur 10 mm Hoehe 27 / 58 mm3, bei 13 mm
+359 / 415 mm3 (vordere / hintere Wand).
+Behebung: neuer Parameter saeule_z0 = SLOT5_H + 1 = 14 mm statt
+steg_z0 = 2 mm fuer alle vier Saeulen (Symmetrie bleibt). Die untere
+Seitenplatten-Schraube bei z = 28 liegt weiter im vollen Querschnitt
+(ab z = 23), die Kartenstege beginnen unveraendert bei z = 2.
+Neue Parameter SLOT5_H (13 mm, ANGENOMMEN), SLOT5_X0, SLOT5_Y und
+Modul slot5_dummy(), auch in der Zusammenbau-Ansicht.
+Bild: screenshot_slot5_ecke.png (alt / neu).
+
+BEFUND 2 (Schoenheitsfehler, behoben). senkung(): der Kegel endete mit
+d1 = m3_frei genau auf dem Rand der Durchgangsbohrung. In der
+Einbaulage der Blende (rotate -90) blieb dadurch ein flaechenloser
+Splitter bei x = -7.5 stehen, die Einbau-STL war nicht geschlossen
+(2 Stuecke, 6 offene Dreiecke). Die Druck-STL war nicht betroffen.
+Jetzt laeuft der Kegel 0.2 mm tiefer und ist dort schon duenner als die
+Bohrung - keine gemeinsame Kante mehr.
+
+BEFUND 3 (Hinweis, nicht geaendert). UEBERSTAND_SLOT5 = 6.0 mm: im
+Foto an der Oberkante der Buchse rund 6.2 mm (Perspektive vergroessert
+das um geschaetzt 1-2 mm). Die "Reserve" aus dem Kommentar ist also
+knapp oder nicht vorhanden - TODO 2/2b bleibt, Messung entscheidet.
+Links ragen USB-C-Modul (bis ~7.7 mm) und Hohlbuchse (bis ~6.7 mm)
+ueber die Platinenkante, also in die Ebene der Blende hinein. Das ist
+zulaessig, solange sie im Fenster (y 4..96, z 0..22) liegen - laut
+Foto ja (y ~ 8.6..41).
+
+Ohne Befund geprueft: alle 6 Teile geschlossen und einteilig; alle
+Paare Gehaeuse/Gehaeuse und Gehaeuse/Hardware 0 mm3; Montagewege
+Waende von oben, Deckel von oben, Seitenplatten seitlich, Karten nach
+oben frei (max. 0.002 mm3 Rundung); Drucklagen auf z = 0, positiv in
+x/y, groesstes Mass 134.9 mm; Ueberhaenge in Drucklage <= 45 Grad
+(Saeulenanlauf 45 Grad, Senkungen 45 Grad, Deckeldom liegend 44 Grad);
+Schraubenlaengen gegen Bohrtiefen (Deckel M3x12: 9 mm Gewinde in 11 mm
+Bohrung; Seitenplatten M3x10: 7 in 8; Sockel M3x10: 7 in 8;
+Backplane M3x8: 6.4 in 10).
+
+NEU: pruefe_geometrie.py - der ganze Check als Skript (vorher standen
+die Verschnitt-Skripte nicht im Repository). Erster Ansatz zog die
+Wand ueber ihren Aufsetzweg: 20 Mio. Dreiecke, 6:44 min Gesamtlaufzeit.
+Ursache: jede der verschobenen Kopien bringt alle Schlitze und Loecher
+mit. Jetzt werden die Hindernisse in Gegenrichtung verschoben (gleiches
+Ergebnis, Boden und Hardware sind Prismen) und vorher auf den
+Weg-Quader beschnitten: 51 s. Gegenprobe: mit -D saeule_z0=2 meldet der
+Verschnitt Wand/slot5 wieder 359 / 415 mm3.
+
+STL neu: wand (64780.7 mm3, vorher 66723.4 - Saeulen kuerzer), blende
+29548.3, wand_rechts 35324.4, deckel 27693.3 (Senkung). boden und
+probe geometrisch unveraendert, Dateien nicht neu eingecheckt.
+pruefe_geometrie.py: alles in Ordnung (OpenSCAD 2021.01, Ubuntu).
+Gedruckte Waende des Stands 2026-11-27 passen mechanisch weiterhin,
+haben aber die zu tiefen Saeulen - neu drucken (TODO 11).

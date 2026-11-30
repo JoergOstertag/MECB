@@ -1,8 +1,8 @@
 MECB-Gehaeuse - offene Punkte
 
-Letzter Logik-Check: -
-Letzter kompletter Logik-Check: -
-Letzter Security-Scan: entfaellt (kein ausfuehrbarer Code)
+Letzter Logik-Check: 2026-11-30 (Geometriecheck, pruefe_geometrie.py)
+Letzter kompletter Logik-Check: 2026-11-30
+Letzter Security-Scan: entfaellt (pruefe_geometrie.py liest nur lokale Dateien, ruft nur openscad auf, kein Netz)
 
 UEBERSICHT
   1. STECKHOEHE 13.5 mm - aus DIN 41612 uebernommen, nicht gemessen
@@ -14,6 +14,7 @@ PRUEFLISTE - UEBERSICHT
   Hardware (eigener MECB-Aufbau)
   1b. Steckhoehe am zusammengesteckten Aufbau nachmessen
   2b. Ueberstand der Winkelbuchse von Slot 5 nachmessen
+  2c. Hoehe der Winkelbuchse von Slot 5 nachmessen (SLOT5_H)
   3.  Testteil "probe" drucken: Kanal, Einfuehrtrichter, M3-Gewinde
   7.  Steifigkeit der vierteiligen Verbindung am gedruckten Teil pruefen
   8.  Steckkontaktlaenge DIN 41612 messen - reichen 8 mm Hub?
@@ -73,7 +74,17 @@ Hardware (eigener MECB-Aufbau)
         nachmessen (Unterkante Karte ueber Backplane-Oberseite).
 
 [ ] 2b. Ueberstand der Winkelbuchse von Slot 5 ueber die rechte
-        Platinenkante nachmessen.
+        Platinenkante nachmessen. Fotomessung 2026-11-30: ~6.2 mm an
+        der Buchsenoberkante, der Parameter 6.0 hat also kaum Reserve.
+
+[ ] 2c. Hoehe der Winkelbuchse von Slot 5 ueber der Backplane-
+        Oberseite messen, an der hoechsten Stelle in den Ecken
+        (Flansch plus Mutter/Schraube) UND am Koerper. Eintragen als
+        SLOT5_H; die Saeulen der Waende beginnen 1 mm darueber
+        (saeule_z0). Angenommen sind 13 mm. Ist sie hoeher, kollidieren
+        die rechten Saeulen wieder (Geometriecheck 2026-11-30, vorher
+        Saeulen ab 2 mm: 359/415 mm3 Konflikt). Danach STLs neu
+        erzeugen und python3 pruefe_geometrie.py laufen lassen.
 
 [ ] 3.  MECB_Gehaeuse_probe.stl drucken und pruefen: laeuft eine
         1.6-mm-Karte sauber im Kanal (3.0 mm unten, 4.6 mm am
@@ -105,7 +116,8 @@ Hardware (eigener MECB-Aufbau)
 [ ] 11. Teile des Stands 2026-11-27 drucken und am Aufbau pruefen.
         Geaendert und neu zu drucken: boden (Sockel statt Senkloecher),
         wand (2x, ersetzt wand_vorn/wand_hinten; keine Dome mehr,
-        waagrechte Senkloecher), deckel (symmetrisch, Senkungen),
+        waagrechte Senkloecher; seit 2026-11-30 Saeulen erst ab 14 mm
+        ueber der Backplane wegen der Slot-5-Buchse), deckel (symmetrisch, Senkungen),
         blende und wand_rechts erstmals (Senkungen, Schrauben auf
         4.5 mm und z = 28). Alle Teile sind seit der Symmetrie 5.4 mm
         laenger - gedruckte Teile des alten Stands passen nicht mehr

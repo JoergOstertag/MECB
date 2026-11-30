@@ -61,7 +61,8 @@
 //  REIHENFOLGE DES ZUSAMMENBAUS (geprueft, nicht beliebig):
 //    1. Backplane auf die Dome des Bodens schrauben (6x M3x8). Das MUSS
 //       zuerst geschehen: zwei der sechs Schrauben liegen danach halb
-//       unter den Saeulen der Laengswaende (Saeule bis x = 3.0).
+//       unter den Saeulen der Laengswaende (Saeule bis x = 3.0, ab
+//       z = saeule_z0 = 14 mm ueber der Backplane).
 //    2. Karten einstecken, solange noch keine Wand steht.
 //    3. die beiden Waende von oben aufsetzen und waagrecht
 //       von aussen an die Sockel des Bodens schrauben. Die Waende
@@ -100,6 +101,18 @@ STECKHOEHE  = 13.5;
 // hinaus (aus dem Foto MECB_Backplane_Assembled_v1.2.jpg auf ca. 4 mm
 // geschaetzt, nicht gemessen) - hier mit Reserve.
 UEBERSTAND_SLOT5 = 6.0;
+
+// Koerper der Winkelbuchse von Slot 5, aus demselben Foto vermessen
+// (Geometriecheck 2026-11-30, Massstab 12.64 Pixel/mm aus der
+// Platinenhoehe): der Koerper beginnt mit seinen Eckflanschen bei
+// x ~ 97.5 und reicht in y von ~5.4 bis ~95.6; die Flansche mit den
+// Befestigungsmuttern sitzen bei y ~ 1..9 und ~91..99.6. Die HOEHE ueber
+// der Backplane zeigt das Foto nicht; 13 mm ist eine vorsichtige
+// Annahme (Querschnitt einer zweireihigen DIN-41612-Buchse plus
+// Mutter). => am eigenen Aufbau nachmessen (TODO.txt Punkt 2c).
+SLOT5_H      = 13.0;
+SLOT5_X0     = 97.5;            // Beginn Koerper/Flansch in x
+SLOT5_Y      = [0.9, 99.6];     // y-Ausdehnung inkl. Eckflansche
 
 /* [Gehaeuse] */
 wand        = 3.0;      // Wandstaerke
@@ -201,6 +214,14 @@ PLATTE_SCHRAUBE = [[yi0 + 4.5, 28], [yi1 - 4.5, 28],
 dom_bp_d  = 8;          // Abstandsdome der Backplane, aussen
 saeule_x  = 9;          // Laenge der Saeulen in x
 saeule_y  = 9;          // Tiefe der Saeulen in y (Wandung ums Gewinde)
+// Unterkante der Saeulen ueber der Backplane-Oberseite. Bis 2026-11-30
+// war das steg_z0 = 2 mm: dann sassen die beiden RECHTEN Saeulen genau
+// auf den Eckflanschen und dem Koerper der Slot-5-Winkelbuchse
+// (Verschnitt mit dem Buchsen-Dummy 27 + 58 mm3 schon bei nur 10 mm
+// Buchsenhoehe). Jetzt beginnen alle vier Saeulen (symmetrisch) 1 mm
+// ueber SLOT5_H. Die untere Seitenplatten-Schraube bei z = 28 liegt
+// weiter im vollen Saeulenquerschnitt (ab saeule_z0 + saeule_y = 23).
+saeule_z0 = SLOT5_H + 1;
 // Luftschlitze in den Fuehrungswaenden (x-Mitten zwischen den Kanaelen)
 // Symmetrisch zu BP/2: Mitte, zwischen Slot 1/2 und 3/4, aussen.
 LUEFT_X = [for (o = [-40, -20.32, 0, 20.32, 40]) BP/2 + o];
@@ -302,9 +323,16 @@ module beschriftung(t, spiegeln = false) {
 
 // Senkung fuer eine M3-Senkkopfschraube, Achse z, Oberflaeche bei z = 0,
 // Kegel nach -z. Die Durchgangsbohrung selbst zeichnet der Aufrufer.
+// Der Kegel laeuft 0.2 mm UNTER die Senkungstiefe weiter (dort schon
+// duenner als die Bohrung): so beruehren sich Kegel und Bohrung nicht in
+// einer gemeinsamen Kreiskante. Mit genau d1 = m3_frei blieb in der
+// gedrehten Einbaulage der Blende ein flaechenloser Splitter stehen
+// (STL nicht geschlossen, Geometriecheck 2026-11-30).
 module senkung() {
     t = (m3_senk - m3_frei) / 2;
-    translate([0, 0, -t]) cylinder(d1 = m3_frei, d2 = m3_senk, h = t);
+    u = 0.2;
+    translate([0, 0, -t - u])
+        cylinder(d1 = m3_frei - 2*u, d2 = m3_senk, h = t + u);
     cylinder(d = m3_senk, h = 1);
 }
 
@@ -317,7 +345,7 @@ module dom(x, y, z_unten, hoehe, d_aussen, d_loch, loch_tief) {
     }
 }
 // Saeule am Ende einer Fuehrungswand, traegt die Gewinde einer
-// Seitenplatte. Beginnt bei z = steg_z0 (ueber der Backplane) mit
+// Seitenplatte. Beginnt bei z = saeule_z0 (ueber der Slot-5-Buchse) mit
 // 45-Grad-Anlauf. x_von = linke Kante der Saeule.
 module saeule(x_von, y_wand, dir) {
     y_a = dir > 0 ? y_wand - 0.8 : y_wand - saeule_y;
@@ -327,12 +355,12 @@ module saeule(x_von, y_wand, dir) {
     // beiden Waende waren nicht gleich (Verschnitt 729 mm3).
     y_b = dir > 0 ? y_wand - 0.8 : y_wand - 0.01;
     hull() {
-        translate([x_von, y_b, steg_z0]) cube([saeule_x, 0.81, 0.01]);
-        translate([x_von, y_a, steg_z0 + saeule_y])
+        translate([x_von, y_b, saeule_z0]) cube([saeule_x, 0.81, 0.01]);
+        translate([x_von, y_a, saeule_z0 + saeule_y])
             cube([saeule_x, saeule_y + 0.8, 0.01]);
     }
-    translate([x_von, y_a, steg_z0 + saeule_y])
-        cube([saeule_x, saeule_y + 0.8, steg_oben - steg_z0 - saeule_y]);
+    translate([x_von, y_a, saeule_z0 + saeule_y])
+        cube([saeule_x, saeule_y + 0.8, steg_oben - saeule_z0 - saeule_y]);
 }
 
 // =================================================================== BODEN
@@ -582,6 +610,12 @@ module backplane_dummy() {
         color("khaki", 0.8) translate([xc - 5, (BP - 94)/2, 0])
             cube([10, 94, 11]);
 }
+// Winkelbuchse von Slot 5 (Masse siehe SLOT5_*), nur Huellquader
+module slot5_dummy() {
+    color("khaki", 0.8) translate([SLOT5_X0, SLOT5_Y[0], 0])
+        cube([BP + UEBERSTAND_SLOT5 - SLOT5_X0, SLOT5_Y[1] - SLOT5_Y[0],
+              SLOT5_H]);
+}
 module karte_dummy(xc) {
     color("green", 0.6)
         translate([xc - PCB_DICKE/2, 0, STECKHOEHE])
@@ -598,6 +632,7 @@ module assembly() {
     color("gainsboro")      deckel();
     if (zeige_hardware) {
         backplane_dummy();
+        slot5_dummy();
         for (xc = SLOT_X) karte_dummy(xc);
     }
 }

@@ -19,6 +19,7 @@ PRUEFLISTE - UEBERSICHT
   7.  Steifigkeit der vierteiligen Verbindung am gedruckten Teil pruefen
   8.  Steckkontaktlaenge DIN 41612 messen - reichen 8 mm Hub?
   11. Stand 2026-11-27 drucken: Aufsetzen, Sockel, Senkungen, Tausch, USB
+  12. nach dem Probedruck: Foto als Titelbild, Lizenz waehlen, hochladen
 
 ------------------------------------------------------------
 
@@ -134,3 +135,10 @@ Hardware (eigener MECB-Aufbau)
         f) reicht ein USB-C-/Hohlstecker durch das Blendenfenster bis
            in die Buchse? Links liegen jetzt 6 mm Luft zwischen
            Backplane-Kante und Blende (vorher 0.6 mm).
+
+[ ] 12. Thingiverse-Upload (THINGIVERSE.md, MECB_Gehaeuse_thingiverse.zip)
+        erst nach erfolgreichem Probedruck (Punkt 11). Dann: Foto des
+        echten Gehaeuses als Titelbild vor die Renderings, Lizenz im
+        Formular waehlen (Vorschlag CC BY-SA 4.0, das MECB-Repository
+        hat keine Lizenzdatei), "Status" in THINGIVERSE.md anpassen,
+        ./erzeuge_thingiverse.sh laufen lassen, hochladen.

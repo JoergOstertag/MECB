@@ -676,3 +676,36 @@ probe geometrisch unveraendert, Dateien nicht neu eingecheckt.
 pruefe_geometrie.py: alles in Ordnung (OpenSCAD 2021.01, Ubuntu).
 Gedruckte Waende des Stands 2026-11-27 passen mechanisch weiterhin,
 haben aber die zu tiefen Saeulen - neu drucken (TODO 11).
+
+============================================================
+2026-12-01
+============================================================
+Bilder und Thingiverse-Paket; __pycache__ aus dem Repository entfernt.
+
+Prompt: "weiter"
+
+Fuer 3D-Projekte gehoeren laut Nutzervorgabe Bilder und eine
+Upload-Vorbereitung fuer Thingiverse dazu - beides fehlte.
+
+NEU:
+- bilder.scad + erzeuge_bilder.sh: 9 Bilder in bilder/ (Zusammenbau,
+  innen offen mit Backplane/Karten/Slot-5-Buchse, Explosion, die sechs
+  Druckteile in Drucklage). Laufzeit ~25 s, alles parallel.
+- THINGIVERSE.md: Formulartext auf Englisch (Name, Tags, Summary,
+  Beschreibung, Schraubenliste, Print Settings), Lizenzvorschlag.
+- erzeuge_thingiverse.sh -> MECB_Gehaeuse_thingiverse.zip (0.9 MB):
+  STLs, Quelle, Bilder, Upload-Text, README/CHANGES/TODO. Erzeugt die
+  Bilder vorher neu, damit nie alte Bilder neben neuen STLs liegen.
+- README: Titelbild, Abschnitte "Bilder" und "Thingiverse".
+- .gitignore fuer __pycache__/; die am 2026-11-30 versehentlich
+  eingecheckte .pyc-Datei ist entfernt.
+
+FEHLER UNTERWEGS: die ersten Bilder zeigten die Waende durchsichtig.
+Ursache ist die OpenSCAD-Vorschau (OpenCSG), die Teile mit sehr vielen
+difference()-Ausschnitten nicht mehr korrekt darstellt - das Modell ist
+in Ordnung (pruefe_geometrie.py: geschlossen, ein Stueck). Statt mit
+--render (exakt, aber einfarbig) zu arbeiten, rendert erzeuge_bilder.sh
+die Teile zuerst exakt nach STL und nimmt dann die importierten Netze
+farbig in der Vorschau auf.
+
+Geometrie, STLs und pruefe_geometrie.py unveraendert.

@@ -5,6 +5,8 @@ Backplane liegt flach am Boden, die Karten stehen senkrecht darin.
 Quelle ist `MECB_Gehaeuse.scad`; die STL-Dateien daneben sind daraus
 erzeugt und koennen jederzeit neu erzeugt werden.
 
+![Zusammenbau](bilder/zusammenbau.png)
+
 Der Rahmen besteht aus **vier Seitenteilen** (senkrechte Teilung an den
 Ecken). Kein Teil ist in Drucklage hoeher als 17 mm - vorher brauchte
 der einteilige Rahmen 135 mm Bauhoehe.
@@ -21,6 +23,10 @@ der einteilige Rahmen 135 mm Bauhoehe.
 | MECB_Gehaeuse_deckel.stl      | Deckel mit Griffoeffnungen               |
 | MECB_Gehaeuse_probe.stl       | Testteil: ein Fuehrungskanal und ein Dom |
 | pruefe_geometrie.py           | automatischer Geometriecheck (s. unten)  |
+| bilder.scad, erzeuge_bilder.sh| Bilder in bilder/ erzeugen               |
+| erzeuge_thingiverse.sh        | Upload-Paket fuer Thingiverse packen     |
+| THINGIVERSE.md                | Upload-Text (Englisch), Lizenzhinweis    |
+| MECB_Gehaeuse_thingiverse.zip | Upload-Paket: STLs, Quelle, Bilder, Doku |
 | screenshot_slot5_ecke.png     | rechte vordere Ecke: Saeule ueber Slot 5 |
 
 Jedes Druckteil liegt in seiner STL-Datei schon in Drucklage: z = 0 ist
@@ -261,6 +267,34 @@ standen sie alle 9 mm in einer Reihe quer ueber den Deckel; in
 derselben y-Lage wie die Griffoeffnungen waere an mehreren Stellen
 weniger als 1 mm Material stehen geblieben, weil die Steckplaetze alle
 20.32 mm sitzen.
+
+## Bilder
+
+| Innen (ohne Deckel und vordere Wand) | Explosionsansicht |
+|---|---|
+| ![offen](bilder/offen.png) | ![Explosion](bilder/explosion.png) |
+
+| boden | wand (2x) | deckel |
+|---|---|---|
+| ![](bilder/druck_boden.png) | ![](bilder/druck_wand.png) | ![](bilder/druck_deckel.png) |
+| **blende** | **wand_rechts** | **probe** |
+| ![](bilder/druck_blende.png) | ![](bilder/druck_wand_rechts.png) | ![](bilder/druck_probe.png) |
+
+Die Druckteile sind in Drucklage abgebildet, so wie sie aufs Bett
+kommen. Alle Bilder entstehen mit `./erzeuge_bilder.sh` (etwa 25 s,
+braucht ohne Bildschirm `xvfb-run`). Das Skript rendert jedes Teil
+zuerst exakt nach STL und nimmt dann die importierten Netze auf: die
+OpenSCAD-Vorschau stellte die Waende mit ihren vielen Ausschnitten
+sonst durchsichtig dar - ein reiner Darstellungsfehler, die STLs sind
+geschlossen.
+
+## Thingiverse
+
+`THINGIVERSE.md` enthaelt alle Formularfelder zum Kopieren (Name,
+Tags, Beschreibung, Print Settings) und den Lizenzhinweis;
+`./erzeuge_thingiverse.sh` erzeugt die Bilder neu und packt
+`MECB_Gehaeuse_thingiverse.zip`. Hochladen erst nach dem Probedruck
+(TODO.txt Punkt 11).
 
 ## STL-Dateien neu erzeugen
 

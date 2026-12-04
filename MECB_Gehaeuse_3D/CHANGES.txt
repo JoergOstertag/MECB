@@ -709,3 +709,17 @@ die Teile zuerst exakt nach STL und nimmt dann die importierten Netze
 farbig in der Vorschau auf.
 
 Geometrie, STLs und pruefe_geometrie.py unveraendert.
+
+============================================================
+2026-12-04
+============================================================
+Alles neu erzeugt (Nutzerauftrag "alles neu erzeugen und pushen").
+
+Prompt: "alles neu erzeugen und pushen"
+
+Neu erzeugt: alle sechs STL-Dateien, alle Bilder, das Thingiverse-
+Paket. Quelle unveraendert. Ergebnis: die STLs sind geometrisch
+identisch mit dem vorigen Stand (pruefe_geometrie.py: Differenzvolumen
+0.000 mm3 je Teil, "Alles in Ordnung"); die Dateien unterscheiden sich
+nur in der Reihenfolge der Dreiecke, die OpenSCAD von Lauf zu Lauf
+anders schreibt. Die Bilder sind byte-gleich.

@@ -528,3 +528,16 @@ Verifikation (OpenSCAD 2026.07.26 Nightly):
   _deckel_einsatz_zu.stl, _blende_einsatz.stl.
 Nicht geprueft: alles am gedruckten Teil (TODO 13, 14); die
 Aussparungsmasse sind geschaetzt (TODO 11, 12).
+
+============================================================
+2026-12-14 14:22
+============================================================
+Fotos vom gedruckten Gehaeuse unter Bilder/ eingecheckt.
+
+Prompt: "ja, Bilder einchecken"
+
+Sieben Fotos (signal-2026-12-13-*.jpeg, zusammen 5.3 MB) vom ersten
+Druck: Deckel, Blende mit Fenster und Netzteil, Bodenplatte. Sie
+belegen die Befunde des vorigen Eintrags (Pfostenleiste in Slot 1,
+halb offene Schraubloecher der Blende). Geprueft: die Dateien tragen
+EXIF-Daten, aber keinen GPS-Eintrag.

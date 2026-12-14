@@ -1,8 +1,8 @@
 MECB-Gehaeuse - offene Punkte
 
-Letzter Logik-Check: -
-Letzter kompletter Logik-Check: -
-Letzter Security-Scan: entfaellt (kein ausfuehrbarer Code)
+Letzter Logik-Check: 2026-11-30 (Geometriecheck, pruefe_geometrie.py)
+Letzter kompletter Logik-Check: 2026-11-30
+Letzter Security-Scan: entfaellt (pruefe_geometrie.py liest nur lokale Dateien, ruft nur openscad auf, kein Netz)
 
 UEBERSICHT
   1. STECKHOEHE 13.5 mm - aus DIN 41612 uebernommen, nicht gemessen
@@ -17,9 +17,11 @@ PRUEFLISTE - UEBERSICHT
   Hardware (eigener MECB-Aufbau)
   1b. Steckhoehe am zusammengesteckten Aufbau nachmessen
   2b. Ueberstand der Winkelbuchse von Slot 5 nachmessen
+  2c. Hoehe der Winkelbuchse von Slot 5 nachmessen (SLOT5_H)
   3.  Testteil "probe" drucken: Kanal, Einfuehrtrichter, M3-Gewinde
   7.  Steifigkeit der vierteiligen Verbindung am gedruckten Teil pruefen
   11. Stand 2026-11-27 drucken: Aufsetzen, Sockel, Senkungen, Tausch, USB
+  12. nach dem Probedruck: Foto als Titelbild, Lizenz waehlen, hochladen
   17. Rasteinsaetze drucken: rasten sie ein, halten sie, gehen sie raus?
   18. Senkkopfschrauben: ganz versenkt, haelt der 1.35-mm-Lochrand?
 
@@ -96,7 +98,17 @@ Hardware (eigener MECB-Aufbau)
         nachmessen (Unterkante Karte ueber Backplane-Oberseite).
 
 [ ] 2b. Ueberstand der Winkelbuchse von Slot 5 ueber die rechte
-        Platinenkante nachmessen.
+        Platinenkante nachmessen. Fotomessung 2026-11-30: ~6.2 mm an
+        der Buchsenoberkante, der Parameter 6.0 hat also kaum Reserve.
+
+[ ] 2c. Hoehe der Winkelbuchse von Slot 5 ueber der Backplane-
+        Oberseite messen, an der hoechsten Stelle in den Ecken
+        (Flansch plus Mutter/Schraube) UND am Koerper. Eintragen als
+        SLOT5_H; die Saeulen der Waende beginnen 1 mm darueber
+        (saeule_z0). Angenommen sind 13 mm. Ist sie hoeher, kollidieren
+        die rechten Saeulen wieder (Geometriecheck 2026-11-30, vorher
+        Saeulen ab 2 mm: 359/415 mm3 Konflikt). Danach STLs neu
+        erzeugen und python3 pruefe_geometrie.py laufen lassen.
 
 [ ] 3.  MECB_Gehaeuse_probe.stl drucken und pruefen: laeuft eine
         1.6-mm-Karte sauber im Kanal (3.0 mm unten, 4.6 mm am
@@ -117,33 +129,43 @@ Hardware (eigener MECB-Aufbau)
 [ ] 11. Teile des Stands 2026-11-27 drucken und am Aufbau pruefen.
         Geaendert und neu zu drucken: boden (Sockel statt Senkloecher),
         wand (2x, ersetzt wand_vorn/wand_hinten; keine Dome mehr,
-        waagrechte Senkloecher), deckel (symmetrisch, Senkungen,
-        Einsatzoeffnungen), blende (Fenster mit Einsatz) und
-        wand_rechts (Senkungen, Schrauben auf 4.5 mm und z = 28).
-        Alle Teile sind seit der Symmetrie 5.4 mm laenger - gedruckte
-        Teile des alten Stands passen nicht mehr zusammen. Zu pruefen:
+        waagrechte Senkloecher; seit 2026-11-30 Saeulen erst ab 14 mm
+        ueber der Backplane wegen der Slot-5-Buchse), deckel
+        (symmetrisch, Senkungen, Einsatzoeffnungen), blende (Fenster
+        mit Einsatz und Rastleisten) und wand_rechts (Senkungen,
+        Schrauben auf 4.5 mm und z = 28). Alle Teile sind seit der
+        Symmetrie 5.4 mm laenger - gedruckte Teile des alten Stands
+        passen nicht mehr zusammen. Zu pruefen:
         a) lassen sich die Waende ueber der montierten Backplane mit
            eingesteckten Karten von oben aufsetzen (gerechnet 0 mm3
            Konflikt, der alte Stand hatte 2018 mm3)?
         b) zieht eine M3x10-Senkkopfschraube waagrecht im Sockel
            (Kernloch 2.7 mm, im Druck liegend - Loch evtl. oval)?
         c) Senkkoepfe: siehe Punkt 18.
-        d) passt der Deckel in beiden Lagen, passen beide Waende und
-           beide Seitenplatten vertauscht?
+        d) passt der Deckel in beiden Lagen, passen beide Waende
+           vertauscht? (Die Blende gehoert seit den Rastleisten nach
+           links - rechts saessen die Leisten auf der Slot-5-Buchse.)
         e) sind die Gravuren (0.6 mm, Schrift 5 mm) lesbar?
         f) reicht ein USB-C-/Hohlstecker durch den Blendeneinsatz bis
            in die Buchse? Links liegen jetzt 6 mm Luft zwischen
            Backplane-Kante und Blende (vorher 0.6 mm).
 
+[ ] 12. Thingiverse-Upload (THINGIVERSE.md, MECB_Gehaeuse_thingiverse.zip)
+        erst nach erfolgreichem Probedruck (Punkte 11, 17, 18).
+        Dann: Foto des echten Gehaeuses als Titelbild vor die Renderings, Lizenz im
+        Formular waehlen (Vorschlag CC BY-SA 4.0, das MECB-Repository
+        hat keine Lizenzdatei), "Status" in THINGIVERSE.md anpassen,
+        ./erzeuge_thingiverse.sh laufen lassen, hochladen.
+
 [ ] 17. Rasteinsaetze: einen Deckeleinsatz und den Blendeneinsatz
         drucken. Zu pruefen: rasten sie ein, ohne dass eine Zunge
-        bricht (Dehnung gerechnet 2.4 % Deckel, 0.9 % Blende - bei PLA
+        bricht (Dehnung gerechnet 2.4 % Deckel, 1.1 % Blende - bei PLA
         am Deckel knapp); sitzen sie fest und ohne Klappern; lassen sie
         sich mit zusammengedrueckten Zungen wieder loesen; ist der
         0.7-mm-Ueberhang der Rastflaeche sauber gedruckt. Bleiben die
         Deckelzungen ueber der Karte frei (gerechnet 1.4 mm, bei
         STECKHOEHE 14.2 statt 13.5 nur 0.7 mm)? Stellschrauben:
-        haken, zunge_d, einsatz_spiel, rast_t_deckel.
+        haken, zunge_d, einsatz_spiel, rast_t_deckel, rast_t_blende.
 
 [ ] 18. Senkkopfschrauben: liegen alle Koepfe ganz unter der
         Oberflaeche (Waende, Deckel, Seitenplatten; Senkung 6.3 mm

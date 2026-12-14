@@ -5,6 +5,8 @@ Backplane liegt flach am Boden, die Karten stehen senkrecht darin.
 Quelle ist `MECB_Gehaeuse.scad`; die STL-Dateien daneben sind daraus
 erzeugt und koennen jederzeit neu erzeugt werden.
 
+![Zusammenbau](bilder/zusammenbau.png)
+
 Der Rahmen besteht aus **vier Seitenteilen** (senkrechte Teilung an den
 Ecken). Kein Teil ist in Drucklage hoeher als 17 mm - vorher brauchte
 der einteilige Rahmen 135 mm Bauhoehe.
@@ -23,6 +25,12 @@ der einteilige Rahmen 135 mm Bauhoehe.
 | ..._deckel_einsatz_zu.stl     | Deckeleinsatz geschlossen                |
 | ..._blende_einsatz.stl        | Blendeneinsatz, nur Stromanschluesse     |
 | MECB_Gehaeuse_probe.stl       | Testteil: ein Fuehrungskanal und ein Dom |
+| pruefe_geometrie.py           | automatischer Geometriecheck (s. unten)  |
+| bilder.scad, erzeuge_bilder.sh| Bilder in bilder/ erzeugen               |
+| erzeuge_thingiverse.sh        | Upload-Paket fuer Thingiverse packen     |
+| THINGIVERSE.md                | Upload-Text (Englisch), Lizenzhinweis    |
+| MECB_Gehaeuse_thingiverse.zip | Upload-Paket: STLs, Quelle, Bilder, Doku |
+| screenshot_slot5_ecke.png     | rechte vordere Ecke: Saeule ueber Slot 5 |
 
 Jedes Druckteil liegt in seiner STL-Datei schon in Drucklage: z = 0 ist
 das Druckbett, x und y sind positiv.
@@ -39,9 +47,9 @@ Daraus folgt:
   drucken), die hintere ist die vordere um 180 Grad gedreht;
 - der Deckel passt in beiden Lagen, die Einsatzoeffnungen liegen in
   beiden Lagen ueber den Karten;
-- blende und wand_rechts haben dieselben Schraubloecher und passen
-  auf beide Seiten (die Blende gehoert wegen des Netzteilfensters
-  nach links);
+- blende und wand_rechts haben dieselben Schraubloecher. Die blende
+  gehoert nach links: ihre Rastleisten fuer den Blendeneinsatz saessen
+  rechts auf der Winkelbuchse von Slot 5;
 - nur der Boden hat eine feste Lage: die Backplane-Loecher selbst sind
   nicht symmetrisch.
 
@@ -59,20 +67,20 @@ mitgeliefert).
 | Teil        |     x |     y |    z | Hinweis zum Druck               |
 |-------------|------:|------:|-----:|---------------------------------|
 | boden       | 117.8 | 107.0 | 17.0 | flach, Dome nach oben           |
-| wand (2x)   | 117.8 | 134.9 | 15.0 | liegt auf der Aussenflaeche     |
-| blende      | 134.5 | 100.6 |  3.0 | liegt flach, Fenster unten      |
+| wand (2x)   | 117.8 | 134.9 | 12.0 | liegt auf der Aussenflaeche     |
+| blende      | 134.5 | 100.6 | 11.0 | Aussenseite unten, Leisten oben |
 | wand_rechts | 134.5 | 100.6 |  3.0 | liegt flach                     |
 | deckel      | 117.8 | 107.0 |  8.0 | Aussenseite unten, Kragen oben  |
 | d._einsatz  |  87.7 |  16.7 |  9.6 | je Steckplatz einer, Zungen oben|
-| b._einsatz  |  84.7 |  23.7 | 13.6 | Aussenseite unten, Zungen oben  |
+| b._einsatz  |  84.7 |  23.7 | 12.6 | Aussenseite unten, Zungen oben  |
 | probe       |  44.0 |  14.0 | 40.0 | zuerst drucken                  |
 
 Aussenmass des Gehaeuses: 117.8 x 107.0 x 142.9 mm. Groesster
 Bettbedarf: 134.9 mm in einer Achse. Kein Teil braucht
 Stuetzmaterial; alle Anbauteile (Stege, Saeulen, Dome, Rastleisten,
 Rastzungen) zeigen in Drucklage nach oben. Die Senkungen liegen am
-Bett (Boden, Deckel) oder oben (Seitenplatten); als Kegel mit 45 Grad
-druckt sich auch die Senkung am Bett ohne Stuetzen.
+Bett (Waende, Deckel, blende) oder oben (wand_rechts); als Kegel mit
+45 Grad druckt sich auch die Senkung am Bett ohne Stuetzen.
 
 ## Mehrere Teile in einem Druck
 
@@ -145,12 +153,13 @@ fuer die Stromanschluesse traegt der Einsatz.
   (8 x 1 mm, 6.6 mm lang) greifen mit 0.7 mm Haken hinter diese
   Leisten; sie enden 1.4 mm ueber der Kartenoberkante.
 - **Blende:** das Fenster reicht in y von der Stirnseite der vorderen
-  Saeule bis zur hinteren (83 mm, y = 8.4..91.4) und in z von 0 bis 22 mm. Die
-  Stirnseiten der Saeulen sind die Rastkanten; die Zungen des
-  Blendeneinsatzes (10.6 mm lang) greifen hinter ihr Ende bei
-  9 mm Tiefe, auf z = 11.5..19.5 (darunter laeuft der 45-Grad-Anlauf
-  der Saeule aus). Die Schrauben der Blende liegen ausserhalb des
-  Fensters.
+  Saeule bis zur hinteren (83 mm, y = 8.4..91.4) und in z von 0 bis
+  22 mm. Innen an der Blende sitzt an jedem Fensterende eine
+  Rastleiste (1.5 x 10 mm, 8 mm tief, z = 6..16); die Zungen des
+  Blendeneinsatzes (9.6 mm lang) greifen hinter sie. Die Leisten liegen
+  unter dem 45-Grad-Anlauf der Saeulen (die erst 14 mm ueber der
+  Backplane beginnen, an der Leiste bei z = 21.5). Die Schrauben der
+  Blende liegen ausserhalb des Fensters.
 
 Einsaetze fuer den Deckel (`teil="deckel_einsatz"`, Parameter
 `deckel_einsatz`): `luft` mit 13 Querschlitzen 3 x 9 mm, `zu`
@@ -168,7 +177,7 @@ links die Gravur DECKEL. Das Lochbild ist in beiden Deckellagen gleich.
 
 Zum Loesen eines Einsatzes beide Zungen von innen zusammendruecken -
 beim Deckel also Deckel abnehmen. Die Dehnung der Zungen beim
-Einrasten: Deckel 2.4 %, Blende 0.9 % (`1.5 t f / L^2`).
+Einrasten: Deckel 2.4 %, Blende 1.1 % (`1.5 t f / L^2`).
 
 ## Mindestdicken
 
@@ -256,7 +265,8 @@ Verschnitt-Tests (siehe CHANGES.txt):
 1. **Backplane auf die Dome des Bodens schrauben** (6x M3x8). Das muss
    zuerst geschehen: zwei der sechs Schrauben (x = 3.81, y = 3.81 und
    y = 96.012) liegen danach halb unter den Saeulen der Laengswaende
-   (Saeule bis x = 3.0), ein Schrauber kommt dort nicht mehr hin.
+   (Saeule bis x = 3.0, Unterkante 14 mm ueber der Backplane), ein
+   Schrauber kommt dort nicht mehr hin.
 2. **Karten einstecken**, solange noch keine Wand steht.
 3. **die beiden Waende** von oben aufsetzen und waagrecht von
    aussen in die Sockel des Bodens schrauben (je 2x M3x10 Senkkopf).
@@ -294,6 +304,36 @@ Kartenoberkante frei; Stecker an der Oberkante einer Karte bekommen
 ihre Aussparung im Einsatz (siehe "Rasteinsaetze in Deckel und
 Blende").
 
+## Bilder
+
+| Innen (ohne Deckel und vordere Wand) | Explosionsansicht |
+|---|---|
+| ![offen](bilder/offen.png) | ![Explosion](bilder/explosion.png) |
+
+| boden | wand (2x) | deckel |
+|---|---|---|
+| ![](bilder/druck_boden.png) | ![](bilder/druck_wand.png) | ![](bilder/druck_deckel.png) |
+| **blende** | **wand_rechts** | **probe** |
+| ![](bilder/druck_blende.png) | ![](bilder/druck_wand_rechts.png) | ![](bilder/druck_probe.png) |
+| **deckel_einsatz_luft** | **blende_einsatz** | |
+| ![](bilder/druck_deckel_einsatz_luft.png) | ![](bilder/druck_blende_einsatz.png) | |
+
+Die Druckteile sind in Drucklage abgebildet, so wie sie aufs Bett
+kommen. Alle Bilder entstehen mit `./erzeuge_bilder.sh` (etwa 25 s,
+braucht ohne Bildschirm `xvfb-run`). Das Skript rendert jedes Teil
+zuerst exakt nach STL und nimmt dann die importierten Netze auf: die
+OpenSCAD-Vorschau stellte die Waende mit ihren vielen Ausschnitten
+sonst durchsichtig dar - ein reiner Darstellungsfehler, die STLs sind
+geschlossen.
+
+## Thingiverse
+
+`THINGIVERSE.md` enthaelt alle Formularfelder zum Kopieren (Name,
+Tags, Beschreibung, Print Settings) und den Lizenzhinweis;
+`./erzeuge_thingiverse.sh` erzeugt die Bilder neu und packt
+`MECB_Gehaeuse_thingiverse.zip`. Hochladen erst nach dem Probedruck
+(TODO.txt Punkt 12).
+
 ## STL-Dateien neu erzeugen
 
 ```bash
@@ -322,14 +362,48 @@ Nightly-Installation liegt in `OpenSCAD (Nightly)\`), unter Ubuntu
 als `openscad`. Die Aufrufe laufen unter Cygwin/Git Bash ebenso
 wie unter Ubuntu.
 
-## Verschnitt-Tests
+## Verschnitt-Tests (automatisch)
 
 Die Freigaengigkeit der Teile ist nicht geschaetzt, sondern mit
-Booleschen Verschnitten geprueft: je Teilepaar eine `intersection()`,
-dann das Volumen des Ergebnisses aus der STL-Datei berechnet. Volumen 0
-heisst beruehrende Flaeche (zulaessig), Volumen groesser 0 heisst
-Materialkonflikt. Die Skripte stehen nicht im Repository; der Aufruf
-steht in CHANGES.txt.
+Booleschen Verschnitten geprueft. Seit 2026-11-30 steht der komplette
+Check als Skript im Repository:
+
+```bash
+pip install trimesh manifold3d numpy networkx scipy
+python3 pruefe_geometrie.py
+# andere OpenSCAD-Fassung bzw. anderes Backend:
+OPENSCAD="C:/Program Files/OpenSCAD (Nightly)/openscad.com" \
+    OPENSCAD_ARGS=--backend=cgal python3 pruefe_geometrie.py
+```
+
+Laufzeit etwa 1 Minute, Rueckgabewert 0 = alles in Ordnung. Mit der
+OpenSCAD-Nightly 2026.07.26 unter Windows CGAL verwenden: ihr
+Manifold-Backend hinterlaesst an den Gravuren flaechenlose Splitter,
+Punkt 1 schlaegt dann fehl. Die STL-Dateien sind ebenfalls mit CGAL
+erzeugt. Das Skript
+rendert jedes Teil mit OpenSCAD in Einbau- und Drucklage und prueft:
+
+1. jedes Teil ist ein geschlossener Koerper aus genau einem Stueck;
+2. jedes Druckteil liegt auf z = 0 im positiven x/y-Bereich, passt auf
+   ein 256-mm-Bett, und die STL-Datei im Repository stimmt mit der
+   Quelle ueberein (vergessenes Neu-Erzeugen faellt auf);
+3. kein Teil schneidet ein anderes oder die Hardware - Backplane,
+   Steckerleisten, Karten und die Winkelbuchse von Slot 5;
+4. die Montagewege sind frei: Waende und Deckel von oben, Seitenplatten
+   seitlich, Karten (ohne Deckel) nach oben heraus;
+5. die Rasteinsaetze rasten: 0.3 mm nach aussen gezogen, ragt jeder
+   Haken in seine Rastleiste (Deckel 8 Haken, Blende 2).
+
+Volumen 0 heisst beruehrende Flaeche (zulaessig), Volumen groesser
+0.01 mm3 heisst Materialkonflikt. Die Montagewege rechnet das Skript
+umgekehrt: statt das bewegte Teil ueber seinen Weg zu ziehen (bei den
+Waenden 20 Mio. Dreiecke, 5.5 Minuten), werden die Hindernisse in
+Gegenrichtung verschoben - mathematisch dasselbe, aber Boden und
+Hardware sind einfache Prismen.
+
+Die Hardware-Dummys sind Huellquader, keine Bauteilmodelle. Was nicht
+im Modell steht (z. B. die Hoehe der Bauteile am linken Rand), prueft
+auch das Skript nicht.
 
 ## Vor dem grossen Druck
 
@@ -337,5 +411,8 @@ Zwei Masse stehen nicht in den Gerbern des MECB-Repositories und sind
 daher am eigenen Aufbau zu pruefen - `STECKHOEHE` (Unterkante Karte
 ueber der Backplane, derzeit 13.5 mm aus DIN 41612) und
 `UEBERSTAND_SLOT5` (Winkelbuchse ueber der rechten Platinenkante,
-derzeit 6 mm mit Reserve). Deshalb zuerst `probe` drucken, Kartenkante,
+derzeit 6 mm; im Foto an der Oberkante der Buchse rund 6.2 mm
+gemessen, also ohne Reserve) sowie `SLOT5_H` (Hoehe dieser Buchse
+ueber der Backplane, 13 mm angenommen - die Saeulen der Waende beginnen
+1 mm darueber). Deshalb zuerst `probe` drucken, Kartenkante,
 Einfuehrtrichter und M3-Gewinde pruefen, dann die grossen Teile.

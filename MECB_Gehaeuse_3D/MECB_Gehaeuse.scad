@@ -64,7 +64,8 @@
 //  REIHENFOLGE DES ZUSAMMENBAUS (geprueft, nicht beliebig):
 //    1. Backplane auf die Dome des Bodens schrauben (6x M3x8). Das MUSS
 //       zuerst geschehen: zwei der sechs Schrauben liegen danach halb
-//       unter den Saeulen der Laengswaende (Saeule bis x = 3.0).
+//       unter den Saeulen der Laengswaende (Saeule bis x = 3.0, ab
+//       z = saeule_z0 = 14 mm ueber der Backplane).
 //    2. Karten einstecken, solange noch keine Wand steht.
 //    3. die beiden Waende von oben aufsetzen und waagrecht
 //       von aussen an die Sockel des Bodens schrauben. Die Waende
@@ -103,6 +104,18 @@ STECKHOEHE  = 13.5;
 // hinaus (aus dem Foto MECB_Backplane_Assembled_v1.2.jpg auf ca. 4 mm
 // geschaetzt, nicht gemessen) - hier mit Reserve.
 UEBERSTAND_SLOT5 = 6.0;
+
+// Koerper der Winkelbuchse von Slot 5, aus demselben Foto vermessen
+// (Geometriecheck 2026-11-30, Massstab 12.64 Pixel/mm aus der
+// Platinenhoehe): der Koerper beginnt mit seinen Eckflanschen bei
+// x ~ 97.5 und reicht in y von ~5.4 bis ~95.6; die Flansche mit den
+// Befestigungsmuttern sitzen bei y ~ 1..9 und ~91..99.6. Die HOEHE ueber
+// der Backplane zeigt das Foto nicht; 13 mm ist eine vorsichtige
+// Annahme (Querschnitt einer zweireihigen DIN-41612-Buchse plus
+// Mutter). => am eigenen Aufbau nachmessen (TODO.txt Punkt 2c).
+SLOT5_H      = 13.0;
+SLOT5_X0     = 97.5;            // Beginn Koerper/Flansch in x
+SLOT5_Y      = [0.9, 99.6];     // y-Ausdehnung inkl. Eckflansche
 
 /* [Gehaeuse] */
 wand        = 3.0;      // Wandstaerke
@@ -171,8 +184,7 @@ deckel_art  = "einsatz";   // [einsatz, offen, zu]
 // Kanten haengt je eine Rastzunge nach innen; ihr Haken greift hinter
 // eine Rastkante:
 //   Deckel - eine Leiste unter dem Deckel an jedem Oeffnungsende
-//   Blende - die Stirnseiten der Saeulen der Laengswaende (dort
-//            schliesst das Fenster buendig an die Saeulen an)
+//   Blende - eine Leiste innen an der Blende an jedem Fensterende
 // Zum Loesen die Zungen von innen zusammendruecken.
 einsatz_spiel = 0.15;   // Luft rundum zwischen Einsatz und Oeffnung
 falz_b      = 1.0;
@@ -185,6 +197,11 @@ rast_d      = 1.5;      // Dicke der Rastleiste unter dem Deckel
 rast_b      = 10.0;     // Breite der Rastleiste
 rast_t_deckel = 5.0;    // Tiefe der Rastleiste unter der Deckelunterseite
                         //   (Zunge 6.6 mm, bleibt 1.4 mm ueber der Karte)
+// Tiefe der Rastleisten innen an der Blende (bis x = 2, 2 mm vor der
+// Backplane-Kante). Die Leisten liegen auf z = 6..16, unter dem
+// 45-Grad-Anlauf der Saeulen (ab z = saeule_z0 = 14 an der Wand, an
+// der Leiste bei y = 6.9 erst ab z = 21.5).
+rast_t_blende = 8.0;    //   (Zunge 9.6 mm)
 
 // Deckel: lichte Oeffnung je Steckplatz, mittig ueber der Karte
 deckel_oeff_b = 15.0;   // in x; 20.32 - 15 = 5.3 mm Steg (oben 3.3)
@@ -264,6 +281,14 @@ PLATTE_SCHRAUBE = [[yi0 + 4.5, 28], [yi1 - 4.5, 28],
 dom_bp_d  = 8;          // Abstandsdome der Backplane, aussen
 saeule_x  = 9;          // Laenge der Saeulen in x
 saeule_y  = 9;          // Tiefe der Saeulen in y (Wandung ums Gewinde)
+// Unterkante der Saeulen ueber der Backplane-Oberseite. Bis 2026-11-30
+// war das steg_z0 = 2 mm: dann sassen die beiden RECHTEN Saeulen genau
+// auf den Eckflanschen und dem Koerper der Slot-5-Winkelbuchse
+// (Verschnitt mit dem Buchsen-Dummy 27 + 58 mm3 schon bei nur 10 mm
+// Buchsenhoehe). Jetzt beginnen alle vier Saeulen (symmetrisch) 1 mm
+// ueber SLOT5_H. Die untere Seitenplatten-Schraube bei z = 28 liegt
+// weiter im vollen Saeulenquerschnitt (ab saeule_z0 + saeule_y = 23).
+saeule_z0 = SLOT5_H + 1;
 // Luftschlitze in den Fuehrungswaenden (x-Mitten zwischen den Kanaelen)
 // Symmetrisch zu BP/2: Mitte, zwischen Slot 1/2 und 3/4, aussen.
 LUEFT_X = [for (o = [-40, -20.32, 0, 20.32, 40]) BP/2 + o];
@@ -281,9 +306,9 @@ DECKEL_LUEFT_AUSSEN = [12, 88];         // y von..bis, Schlitz -+ 49.5
 DECKEL_LUEFT_INNEN  = [12, 60];         // y von..bis, Schlitz -+ 43
 
 // Blendenfenster in y: von der Stirnseite der vorderen Saeule bis zur
-// hinteren. Die Stirnseiten sind die Rastkanten des Blendeneinsatzes;
-// die Schrauben der Blende (y = 3.9 / 95.9, z = 28 / 95) liegen
-// ausserhalb des Fensters.
+// hinteren, damit keine Saeule hinter dem Fenster sichtbar ist. Die
+// Schrauben der Blende (y = 3.9 / 95.9, z = 28 / 95) liegen ausserhalb
+// des Fensters.
 blende_fenster_y = [yi0 + saeule_y, yi1 - saeule_y];
 
 // Teilungsebene der Laengswaende: so weit reicht das tiefste Anbauteil
@@ -322,10 +347,15 @@ module schlitz_xy(xm, ym, l, b) {
 // Senkloch fuer eine Senkkopfschraube in einer Platte der Dicke t.
 // Oberflaeche bei z = 0, das Material liegt bei z = -t .. 0, die
 // Schraube kommt von +z. Der Kopf liegt senk_tiefer unter der Flaeche.
+// Der Kegel laeuft 0.2 mm unter die Senkungstiefe weiter (dort schon
+// duenner als die Bohrung): so beruehren sich Kegel und Bohrung nicht in
+// einer gemeinsamen Kreiskante - sonst bleibt in gedrehter Lage ein
+// flaechenloser Splitter stehen und die STL ist nicht geschlossen
+// (Befund des Geometriechecks 2026-11-30).
 module senkloch(t) {
     translate([0, 0, -t - 1]) cylinder(d = s_frei, h = t + 2);
     hull() {
-        translate([0, 0, -s_senk_t]) cylinder(d = s_frei, h = 0.01);
+        translate([0, 0, -s_senk_t - 0.2]) cylinder(d = s_frei - 0.4, h = 0.01);
         translate([0, 0, -senk_tiefer - 0.01]) cylinder(d = s_senk, h = 0.01);
     }
     translate([0, 0, -senk_tiefer - 0.01]) cylinder(d = s_senk, h = 1.01);
@@ -396,10 +426,8 @@ bl_ym = (blende_fenster_y[0] + blende_fenster_y[1]) / 2;
 bl_zm = (blende_fenster_z[0] + blende_fenster_z[1]) / 2;
 bl_L0 = blende_fenster_y[1] - blende_fenster_y[0];
 bl_B0 = blende_fenster_z[1] - blende_fenster_z[0];
-// Zungen der Blende 0.5 mm ueber der Hoehe, ab der die Saeule (45-Grad-
-// Anlauf ab steg_z0) ihre volle Tiefe hat - darunter faende der Haken
-// keine Rastkante.
-bl_zv = steg_z0 + saeule_y + 0.5 + zunge_b/2 - bl_zm;
+// Zungen und Rastleisten der Blende in der Fenstermitte (z = 11)
+bl_zv = 0;
 module in_blende() {
     multmatrix([[0, 0, 1, x0], [1, 0, 0, bl_ym],
                 [0, 1, 0, bl_zm], [0, 0, 0, 1]]) children();
@@ -419,7 +447,7 @@ module deckel_einsatz(art = deckel_einsatz) {
     }
 }
 module blende_einsatz() {
-    rast_einsatz(bl_L0, bl_B0, wand, saeule_x, bl_zv) {
+    rast_einsatz(bl_L0, bl_B0, wand, rast_t_blende, bl_zv) {
         for (a = STROM_AUSSCHNITTE)
             translate([a[0] - bl_ym - a[2]/2, a[1] - bl_zm - a[3]/2, -1])
                 linear_extrude(wand + 2) rrect(a[2], a[3], 1);
@@ -480,7 +508,7 @@ module dom(x, y, z_unten, hoehe, d_aussen, d_loch, loch_tief) {
     }
 }
 // Saeule am Ende einer Fuehrungswand, traegt die Gewinde einer
-// Seitenplatte. Beginnt bei z = steg_z0 (ueber der Backplane) mit
+// Seitenplatte. Beginnt bei z = saeule_z0 (ueber der Slot-5-Buchse) mit
 // 45-Grad-Anlauf. x_von = linke Kante der Saeule.
 module saeule(x_von, y_wand, dir) {
     y_a = dir > 0 ? y_wand - 0.8 : y_wand - saeule_y;
@@ -490,12 +518,12 @@ module saeule(x_von, y_wand, dir) {
     // beiden Waende waren nicht gleich (Verschnitt 729 mm3).
     y_b = dir > 0 ? y_wand - 0.8 : y_wand - 0.01;
     hull() {
-        translate([x_von, y_b, steg_z0]) cube([saeule_x, 0.81, 0.01]);
-        translate([x_von, y_a, steg_z0 + saeule_y])
+        translate([x_von, y_b, saeule_z0]) cube([saeule_x, 0.81, 0.01]);
+        translate([x_von, y_a, saeule_z0 + saeule_y])
             cube([saeule_x, saeule_y + 0.8, 0.01]);
     }
-    translate([x_von, y_a, steg_z0 + saeule_y])
-        cube([saeule_x, saeule_y + 0.8, steg_oben - steg_z0 - saeule_y]);
+    translate([x_von, y_a, saeule_z0 + saeule_y])
+        cube([saeule_x, saeule_y + 0.8, steg_oben - saeule_z0 - saeule_y]);
 }
 
 // =================================================================== BODEN
@@ -617,10 +645,16 @@ module seitenplatte(seite) {
     // Kegelsenkung fuer Senkkopfschrauben aussen (Nutzer 2026-11-27).
     xa = seite < 0 ? x0 : xi1;                   // Innenkante in x
     difference() {
-        translate([xa, yi0 + platte_luft, z_bo_top + platte_luft])
-            cube([wand,
-                  (yi1 - yi0) - 2*platte_luft,
-                  (z_top - z_bo_top) - 2*platte_luft]);
+        union() {
+            translate([xa, yi0 + platte_luft, z_bo_top + platte_luft])
+                cube([wand,
+                      (yi1 - yi0) - 2*platte_luft,
+                      (z_top - z_bo_top) - 2*platte_luft]);
+            // Rastleisten fuer den Blendeneinsatz
+            if (seite < 0)
+                in_blende() translate([0, bl_zv, 0])
+                    rast_leisten(bl_L0, wand, rast_t_blende);
+        }
         // Fenster fuer die Stromanschluesse, mit Falz fuer den
         // Blendeneinsatz
         if (seite < 0)
@@ -739,6 +773,12 @@ module backplane_dummy() {
         color("khaki", 0.8) translate([xc - 5, (BP - 94)/2, 0])
             cube([10, 94, 11]);
 }
+// Winkelbuchse von Slot 5 (Masse siehe SLOT5_*), nur Huellquader
+module slot5_dummy() {
+    color("khaki", 0.8) translate([SLOT5_X0, SLOT5_Y[0], 0])
+        cube([BP + UEBERSTAND_SLOT5 - SLOT5_X0, SLOT5_Y[1] - SLOT5_Y[0],
+              SLOT5_H]);
+}
 module karte_dummy(xc) {
     color("green", 0.6)
         translate([xc - PCB_DICKE/2, 0, STECKHOEHE])
@@ -758,6 +798,7 @@ module assembly() {
     color("dimgray") in_blende() blende_einsatz();
     if (zeige_hardware) {
         backplane_dummy();
+        slot5_dummy();
         for (xc = SLOT_X) karte_dummy(xc);
     }
 }
@@ -766,7 +807,8 @@ module assembly() {
 // Die Druckteile werden so gelegt, dass sie mit z = 0 auf dem Druckbett
 // aufliegen und vollstaendig im positiven x/y-Bereich stehen (sonst legen
 // Slicer das Teil unter oder neben das Bett). Die beiden Laengswaende
-// liegen auf ihrer Aussenflaeche, die Seitenplatten auf ihrer Rueckseite.
+// liegen auf ihrer Aussenflaeche, wand_rechts auf ihrer Rueckseite,
+// die blende auf ihrer Aussenflaeche (siehe druck_blende).
 // platte_luft gehoert NICHT in die z-Verschiebung der Seitenplatten: es
 // ist die Luft in ihrer Oeffnung, nicht unter ihnen. Mit ihr lagen
 // blende und wand_rechts 0.2 mm UNTER dem Druckbett (z = -0.2 .. 2.8).
@@ -774,10 +816,13 @@ module druck_boden()  { translate([-x0, -y0, -z_bo_bot]) boden(); }
 module druck_wand_vorn() {
     translate([-x0, z_top, -y0]) rotate([90, 0, 0]) wand_vorn();
 }
+// Die blende liegt anders als wand_rechts auf ihrer AUSSENFLAECHE: ihre
+// Rastleisten ragen 8 mm nach innen und muessen nach oben zeigen. Der
+// Falz des Fensters wird damit zu einem 1-mm-Ueberhang, die Senkungen
+// liegen am Bett (45-Grad-Kegel, ohne Stuetzen).
 module druck_blende() {
-    translate([-(z_bo_top + platte_luft), -(yi0 + platte_luft),
-               x0 + wand])
-        rotate([0, 90, 0]) blende();
+    translate([z_top - platte_luft, -(yi0 + platte_luft), -x0])
+        rotate([0, -90, 0]) blende();
 }
 module druck_wand_rechts() {
     translate([z_top - platte_luft, -(yi0 + platte_luft),

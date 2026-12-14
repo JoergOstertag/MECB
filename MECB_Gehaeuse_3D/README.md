@@ -14,9 +14,8 @@ der einteilige Rahmen 135 mm Bauhoehe.
 | Datei                         | Inhalt                                   |
 |-------------------------------|------------------------------------------|
 | MECB_Gehaeuse.scad            | Quelle, alle Masse und Parameter         |
-| MECB_Gehaeuse_boden.stl       | Bodenplatte 5 mm, mit Backplane-Domen    |
-| MECB_Gehaeuse_wand_vorn.stl   | Laengswand vorn, mit Kartenfuehrung      |
-| MECB_Gehaeuse_wand_hinten.stl | Laengswand hinten, mit Kartenfuehrung    |
+| MECB_Gehaeuse_boden.stl       | Bodenplatte 5 mm, Backplane-Dome, Sockel |
+| MECB_Gehaeuse_wand.stl        | Laengswand mit Kartenfuehrung, 2x drucken|
 | MECB_Gehaeuse_blende.stl      | linke Seite, Fenster fuer das Netzteil   |
 | MECB_Gehaeuse_wand_rechts.stl | rechte Seite, Lueftung                   |
 | MECB_Gehaeuse_deckel.stl      | Deckel mit 4 Oeffnungen fuer Einsaetze   |
@@ -28,21 +27,47 @@ der einteilige Rahmen 135 mm Bauhoehe.
 Jedes Druckteil liegt in seiner STL-Datei schon in Drucklage: z = 0 ist
 das Druckbett, x und y sind positiv.
 
+## Symmetrie und Beschriftung
+
+Der Innenraum liegt symmetrisch zur Backplane-Mitte (Nutzerwunsch
+2026-11-27: Teile sollen sich vertauschen lassen). Links ist dafuer
+derselbe Freiraum von 6 mm wie rechts, wo ihn die Winkelbuchse von
+Slot 5 braucht; das Gehaeuse ist dadurch 5.4 mm laenger als vorher.
+Daraus folgt:
+
+- vordere und hintere Wand sind DASSELBE Teil (`wand`, zweimal
+  drucken), die hintere ist die vordere um 180 Grad gedreht;
+- der Deckel passt in beiden Lagen, die Einsatzoeffnungen liegen in
+  beiden Lagen ueber den Karten;
+- blende und wand_rechts haben dieselben Schraubloecher und passen
+  auf beide Seiten (die Blende gehoert wegen des Netzteilfensters
+  nach links);
+- nur der Boden hat eine feste Lage: die Backplane-Loecher selbst sind
+  nicht symmetrisch.
+
+Jedes Teil traegt seinen Namen als 0.6 mm tiefe Gravur auf einer
+Innenflaeche (Schrift 5 mm, Liberation Sans Bold): BODEN oben auf der
+Bodenplatte, WAND 2x innen unter der Backplane-Hoehe, DECKEL auf der
+Unterseite links, BLENDE LINKS und RECHTS innen unterhalb des Fensters
+bzw. der Schlitze. Die Gravuren liegen so, dass sie von innen gelesen
+richtig stehen. OpenSCAD braucht dafuer die Schrift Liberation Sans
+(unter Ubuntu Paket `fonts-liberation`, unter Windows mit OpenSCAD
+mitgeliefert).
+
 ## Abmessungen der Druckteile
 
 | Teil        |     x |     y |    z | Hinweis zum Druck               |
 |-------------|------:|------:|-----:|---------------------------------|
-| boden       | 112.4 | 107.0 | 17.0 | flach, Dome nach oben           |
-| wand_vorn   | 112.4 | 134.9 | 15.0 | liegt auf der Aussenflaeche     |
-| wand_hinten | 112.4 | 134.9 | 15.0 | liegt auf der Aussenflaeche     |
+| boden       | 117.8 | 107.0 | 17.0 | flach, Dome nach oben           |
+| wand (2x)   | 117.8 | 134.9 | 15.0 | liegt auf der Aussenflaeche     |
 | blende      | 134.5 | 100.6 |  3.0 | liegt flach, Fenster unten      |
 | wand_rechts | 134.5 | 100.6 |  3.0 | liegt flach                     |
-| deckel      | 112.4 | 107.0 |  8.0 | Aussenseite unten, Kragen oben  |
+| deckel      | 117.8 | 107.0 |  8.0 | Aussenseite unten, Kragen oben  |
 | d._einsatz  |  87.7 |  16.7 |  9.6 | je Steckplatz einer, Zungen oben|
-| b._einsatz  |  86.7 |  23.7 | 13.6 | Aussenseite unten, Zungen oben  |
+| b._einsatz  |  84.7 |  23.7 | 13.6 | Aussenseite unten, Zungen oben  |
 | probe       |  44.0 |  14.0 | 40.0 | zuerst drucken                  |
 
-Aussenmass des Gehaeuses: 112.4 x 107.0 x 142.9 mm. Groesster
+Aussenmass des Gehaeuses: 117.8 x 107.0 x 142.9 mm. Groesster
 Bettbedarf: 134.9 mm in einer Achse. Kein Teil braucht
 Stuetzmaterial; alle Anbauteile (Stege, Saeulen, Dome, Rastleisten,
 Rastzungen) zeigen in Drucklage nach oben. Die Senkungen liegen am
@@ -65,20 +90,32 @@ braucht 134.9 mm in einer Achse.
 
 ## Aufbau und Verschraubung
 
-Die beiden Laengswaende tragen alle Gewinde. Boden und Deckel klammern
-sie von unten und oben, die beiden Seitenplatten ziehen sie zusammen.
+Die Laengswaende tragen die Gewinde fuer Deckel und Seitenplatten; der
+Boden traegt vier Sockel, an die die Laengswaende WAAGRECHT von aussen
+geschraubt werden. Die Waende haben unterhalb der Backplane nichts, was
+nach innen ragt - sonst stiessen sie beim Aufsetzen an die schon
+montierte Backplane (so war es bis 2026-11-27, siehe CHANGES.txt).
 
-| Verbindung                | Schrauben         | Kopf                  |
-|---------------------------|-------------------|-----------------------|
-| Backplane -> Boden        | 6x M3x8           | auf der Backplane     |
-| Laengswand -> Boden       | 4x M3x12 Senkkopf | versenkt, Boden unten |
-| Deckel -> Laengswand      | 4x M3x12 Senkkopf | versenkt, Deckel oben |
-| blende -> Laengswand      | 4x M3x10 Senkkopf | versenkt, aussen      |
-| wand_rechts -> Laengswand | 4x M3x10 Senkkopf | versenkt, aussen      |
+Alle Gehaeuseschrauben sind SENKKOPFSCHRAUBEN (90 Grad, DIN 965 /
+ISO 7046 oder DIN 7991) und liegen ganz versenkt (Nutzerentscheidung
+2026-12-14), siehe die Schraubenarten unten. Bei Senkkopfschrauben
+zaehlt die Laenge MIT dem Kopf.
 
-Laengen sind Gesamtlaengen mit Kopf. Die Seitenplatten brauchen M3x10,
-nicht M3x12: 3 mm Platte plus 9 mm Gewinde waeren 1 mm mehr, als die
-Bohrung in der Saeule tief ist (8 mm).
+| Verbindung                | Schrauben          | Richtung                |
+|---------------------------|--------------------|-------------------------|
+| Backplane -> Boden        | 6x M3x8            | von oben, Kopf beliebig |
+| Laengswand -> Boden       | 4x M3x10 Senkkopf  | waagrecht, vorn/hinten  |
+| Deckel -> Laengswand      | 4x M3x12 Senkkopf  | von oben                |
+| blende -> Laengswand      | 4x M3x10 Senkkopf  | von links               |
+| wand_rechts -> Laengswand | 4x M3x10 Senkkopf  | von rechts              |
+
+Die Seitenplatten brauchen M3x10, nicht M3x12: 3 mm Platte plus 9 mm
+Gewinde waeren 1 mm mehr, als die Bohrung in der Saeule tief ist (8 mm).
+Die Bodensockel sind 8 mm tief, eine M3x10 greift dort 7 mm.
+
+Die Schraubloecher des Deckels liegen symmetrisch zur Gehaeusemitte
+(8.5 mm von der linken und rechten, 6.5 mm von der vorderen und hinteren
+Aussenkante): der Deckel passt auch um 180 Grad gedreht.
 
 Alle Schrauben schneiden sich selbst in den Kunststoff. Der Parameter
 `schraube` waehlt die Schraubenart; je Art stehen Kernloch,
@@ -108,11 +145,12 @@ fuer die Stromanschluesse traegt der Einsatz.
   (8 x 1 mm, 6.6 mm lang) greifen mit 0.7 mm Haken hinter diese
   Leisten; sie enden 1.4 mm ueber der Kartenoberkante.
 - **Blende:** das Fenster reicht in y von der Stirnseite der vorderen
-  Saeule bis zur hinteren (85 mm) und in z von 0 bis 22 mm. Die
+  Saeule bis zur hinteren (83 mm, y = 8.4..91.4) und in z von 0 bis 22 mm. Die
   Stirnseiten der Saeulen sind die Rastkanten; die Zungen des
   Blendeneinsatzes (10.6 mm lang) greifen hinter ihr Ende bei
-  9 mm Tiefe. Die unteren Schrauben der Blende liegen damit ausserhalb
-  des Fensters.
+  9 mm Tiefe, auf z = 11.5..19.5 (darunter laeuft der 45-Grad-Anlauf
+  der Saeule aus). Die Schrauben der Blende liegen ausserhalb des
+  Fensters.
 
 Einsaetze fuer den Deckel (`teil="deckel_einsatz"`, Parameter
 `deckel_einsatz`): `luft` mit 13 Querschlitzen 3 x 9 mm, `zu`
@@ -123,7 +161,10 @@ geschlossen, `ausschnitt` mit den Rechtecken aus `DECKEL_AUSSCHNITT`
 gemessen - vor dem Druck an Karte bzw. Netzteil nachmessen (TODO).
 
 Der Deckel hat ausserhalb der Einsaetze Luftschlitze links von Slot 1
-und rechts von Slot 4 (x = 5, 93, 99; y = 12..88).
+und rechts von Slot 4: je zwei Schlitze 4 mm breit bei x = 0.4 / 6.9
+und 92.9 / 99.4; die aeusseren laufen y = 12..88, die inneren sind 48 mm
+lang (links y = 12..60, rechts um die Mitte gedreht), daneben liegt
+links die Gravur DECKEL. Das Lochbild ist in beiden Deckellagen gleich.
 
 Zum Loesen eines Einsatzes beide Zungen von innen zusammendruecken -
 beim Deckel also Deckel abnehmen. Die Dehnung der Zungen beim
@@ -138,28 +179,26 @@ Geometrie, nicht aus den Parametern gerechnet:
 
 | Stelle                                  |    Mass |
 |-----------------------------------------|--------:|
-| Wand, Deckel                            | 3.00 mm |
-| Seitenplatten (blende, rechts)          | 3.00 mm |
+| Wand, Deckel, Seitenplatten             | 3.00 mm |
 | Boden                                   | 5.00 mm |
-| Lochrand unter dem Senkkegel, Boden     | 3.35 mm |
-| Lochrand unter dem Senkkegel, Deckel    | 1.35 mm |
-| Lochrand unter dem Senkkegel, Platten   | 1.35 mm |
-| Senkung bis Blendenfenster-Falz, aussen | 0.35 mm |
+| Kegelsenkung, Tiefe                     | 1.65 mm |
+| zylindrisches Loch unter der Senkung    | 1.35 mm |
+| Material Senkung -> Plattenkante        | >= 1 mm |
 | Wandung um ein M3-Gewinde, Dome         | 2.65 mm |
 | Wandung um ein M3-Gewinde, Saeule       | 3.15 mm |
+| Wandung um ein M3-Gewinde, Bodensockel  | 3.15 mm |
 
-Alle von aussen sichtbaren Schrauben sind Senkkopfschrauben und liegen
-ganz versenkt (Nutzerentscheidung 2026-12-14). Die Senkung ist 1.65 mm
-tief (Kegel 1.45 mm plus 0.2 mm). In den 3-mm-Platten bleibt darunter
-ein Lochrand von 1.35 mm - weniger als die 2 mm (`min_rest`), die fuer
-einen aufliegenden Zylinderkopf gelten. Ein Senkkopf traegt aber auf
-dem Kegel, nicht auf dem Lochrand; ob das am gedruckten Teil haelt, ist
-ein Pruefpunkt (TODO).
+Die Senkung ist ein 90-Grad-Kegel (oben 6.3 mm, unten 3.4 mm) plus
+0.2 mm (`senk_tiefer`), damit ein 6.0-mm-Kopf ganz unter der Oberflaeche
+liegt. Ein Senkkopf liegt auf der ganzen Kegelflaeche auf; die Regel
+"2 mm Material unter der Senkung" gilt fuer die flache Senkung eines
+Zylinderkopfs, unter der nur ein duenner Boden den Kopf haelt. Ob der
+Lochrand von 1.35 mm am gedruckten Teil haelt, ist ein Pruefpunkt
+(TODO).
 
-An den beiden unteren Schrauben der Blende (y = 2.9 / 96.5, z = 20)
-bleiben an der Aussenflaeche 0.35 mm zwischen Senkung und dem Falz des
-Blendenfensters; im Falz selbst (1.2 mm tief) ist der Kegel schon auf
-4.3 mm geschrumpft, dort sind es 1.35 mm.
+Die Seitenplatten-Schrauben sitzen 4.5 mm vom Innenmass, die Senkung
+endet 1.15 mm vor der Plattenkante. Die untere Schraube sitzt bei
+z = 28, oberhalb des Blendenfensters (z bis 22, Falz bis 23).
 
 ### Einordnung nach den gaengigen Konstruktionsregeln
 
@@ -216,16 +255,20 @@ Verschnitt-Tests (siehe CHANGES.txt):
 
 1. **Backplane auf die Dome des Bodens schrauben** (6x M3x8). Das muss
    zuerst geschehen: zwei der sechs Schrauben (x = 3.81, y = 3.81 und
-   y = 96.012) liegen danach unter den Saeulen der Laengswaende, ein
-   Schrauber kommt dort nicht mehr hin.
+   y = 96.012) liegen danach halb unter den Saeulen der Laengswaende
+   (Saeule bis x = 3.0), ein Schrauber kommt dort nicht mehr hin.
 2. **Karten einstecken**, solange noch keine Wand steht.
-3. **wand_vorn und wand_hinten** aufsetzen und am Boden verschrauben.
+3. **die beiden Waende** von oben aufsetzen und waagrecht von
+   aussen in die Sockel des Bodens schrauben (je 2x M3x10 Senkkopf).
 4. **blende und wand_rechts** anschrauben, **Deckel** zuletzt.
 
 Die Backplane laesst sich nicht von oben durch den fertigen Rahmen
 einsetzen - Fuehrungsstege und Saeulen versperren den Weg (gemessen:
 19 695 mm3 im Einschubweg). Mit der vierteiligen Teilung ist das kein
-Problem, weil die Waende zuletzt kommen.
+Problem, weil die Waende zuletzt kommen - vorausgesetzt, sie tragen
+unterhalb der Backplane nichts nach innen. Das ist seit 2026-11-27
+geprueft (Verschnitt des Aufsetzwegs mit der Backplane: 0 mm3; der
+Stand davor hatte 2018 mm3 Konflikt durch die Gewindedome der Waende).
 
 ## Kartenfuehrung - Masse der Passung
 
@@ -254,8 +297,7 @@ Blende").
 ## STL-Dateien neu erzeugen
 
 ```bash
-for t in boden wand_vorn wand_hinten blende wand_rechts deckel probe \
-         blende_einsatz; do
+for t in boden wand blende wand_rechts deckel probe blende_einsatz; do
     openscad -o "MECB_Gehaeuse_$t.stl" -D "teil=\"$t\"" MECB_Gehaeuse.scad
 done
 for a in luft zu; do

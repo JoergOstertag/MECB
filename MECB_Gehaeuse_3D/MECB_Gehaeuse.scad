@@ -17,41 +17,61 @@
 //
 //  DER RAHMEN BESTEHT AUS VIER SEITENTEILEN (senkrechte Teilung an den
 //  Ecken), damit kein Teil hoch gedruckt werden muss:
-//    wand_vorn    - Laengswand mit Kartenfuehrung, liegend  112 x 135 x 15
-//    wand_hinten  - dasselbe gespiegelt,           liegend  112 x 135 x 15
+//    wand (2x)    - Laengswand mit Kartenfuehrung, liegend  118 x 135 x 15
 //    blende       - linke Seite, Fenster fuers Netzteil     135 x 101 x 3
 //    wand_rechts  - rechte Seite, Lueftung                  135 x 101 x 3
-//  Die beiden Laengswaende tragen alle Gewinde; Boden und Deckel
-//  klammern sie, die beiden Seitenplatten ziehen sie zusammen.
+//  Die beiden Laengswaende tragen die Gewinde fuer Deckel und
+//  Seitenplatten und sind an Sockel des Bodens geschraubt.
 //
-//  Teile:  boden + wand_vorn + wand_hinten + blende + wand_rechts
-//          + deckel + 4x deckel_einsatz + blende_einsatz
+//  SYMMETRIE (Nutzer 2026-11-27: "symetrischer, damit man die Teile
+//  eher vertauschen kann"): der Innenraum liegt in x und y symmetrisch
+//  zur Backplane-Mitte BP/2. Links ist dafuer derselbe Freiraum wie
+//  rechts fuer die Winkelbuchse von Slot 5 (UEBERSTAND_SLOT5). Daraus
+//  folgt: hintere Wand = vordere Wand um 180 Grad gedreht (ein Teil,
+//  zweimal drucken); der Deckel passt in beiden Lagen samt
+//  Einsatzoeffnungen; blende und wand_rechts haben dieselben Loecher und
+//  passen auf beide Seiten. Nur der Boden hat eine feste Lage - die
+//  Backplane-Loecher sind nicht symmetrisch.
+//  Jedes Teil traegt seinen Namen als 0.6 mm tiefe Gravur auf einer
+//  Innenflaeche (beschriftung()).
+//
+//  Teile:  boden + 2x wand + blende + wand_rechts + deckel
+//          + 4x deckel_einsatz + blende_einsatz
 //          (+ probe zum Vorabtest)
 //  Schrauben, alle selbstschneidend in den Kunststoff; metrisch oder
-//  kleine Holzschrauben 3.0 mm, Parameter "schraube". Laengen sind
-//  Gesamtlaengen mit Kopf:
-//    6x M3x8   Backplane auf die Dome des Bodens (Kopf auf der Platine)
-//    4x M3x12  Senkkopf, Boden an die Laengswaende
-//    4x M3x12  Senkkopf, Deckel an die Laengswaende
-//    4x M3x10  Senkkopf, blende, 4x M3x10 Senkkopf, wand_rechts.
+//  kleine Holzschrauben 3.0 mm, Parameter "schraube". Alle Schrauben
+//  des Gehaeuses sind SENKKOPFSCHRAUBEN (90 Grad, DIN 965 / ISO 7046
+//  oder DIN 7991) und liegen senk_tiefer (0.2 mm) unter der Oberflaeche
+//  (Nutzer 2026-11-27 und 2026-12-14). Die Laenge einer
+//  Senkkopfschraube zaehlt MIT Kopf.
+//    6x M3x8   Backplane auf die Dome des Bodens (Kopf beliebig)
+//    4x M3x10  Laengswaende an die Sockel des Bodens, waagrecht von
+//              vorn und hinten durch die Wand
+//    4x M3x12  Deckel an die Laengswaende, von oben
+//    4x M3x10  blende, 4x M3x10 wand_rechts, von der Seite.
 //              M3x12 waere hier 1 mm zu lang: 3 mm Platte plus 9 mm
 //              Gewinde gegen eine nur 8 mm tiefe Bohrung in der Saeule.
-//  Alle Senkkoepfe liegen senk_tiefer (0.2 mm) unter der Oberflaeche.
 //
 //  MINDESTDICKEN (Nutzerauftrag 2026-11-22, damit nichts ausbricht):
-//  Waende, Deckel und Seitenplatten 3 mm, der Boden 5 mm. Unter einem
-//  Senkkopf 6.0 mm (90 Grad, Senkung 6.3 mm) bleiben im Boden 3.35 mm,
-//  in Deckel und Seitenplatten 1.35 mm zylindrischer Lochrand stehen;
-//  der Kopf traegt dort auf dem Kegel, nicht auf dem Rest.
+//  Waende, Deckel und Seitenplatten 3 mm, der Boden 5 mm. Die Senkung
+//  fuer einen 6.0-mm-Kopf ist ein 90-Grad-Kegel (6.3 mm aussen) plus
+//  senk_tiefer, zusammen 1.65 mm tief; darunter bleiben in 3 mm Platte
+//  1.35 mm zylindrisches Loch. Der Kopf liegt auf der ganzen
+//  Kegelflaeche auf, nicht auf einem duennen Boden unter der Senkung.
 //  Die Wandung um ein selbstschneidendes M3-Gewinde ist mindestens
 //  2.65 mm (Backplane-Dome 8 mm aussen, Saeulen 8 mm tief).
 //
 //  REIHENFOLGE DES ZUSAMMENBAUS (geprueft, nicht beliebig):
 //    1. Backplane auf die Dome des Bodens schrauben (6x M3x8). Das MUSS
-//       zuerst geschehen: zwei der sechs Schrauben liegen danach unter
-//       den Saeulen der Laengswaende.
+//       zuerst geschehen: zwei der sechs Schrauben liegen danach halb
+//       unter den Saeulen der Laengswaende (Saeule bis x = 3.0).
 //    2. Karten einstecken, solange noch keine Wand steht.
-//    3. wand_vorn und wand_hinten aufsetzen und am Boden verschrauben.
+//    3. die beiden Waende von oben aufsetzen und waagrecht
+//       von aussen an die Sockel des Bodens schrauben. Die Waende
+//       tragen unterhalb der Backplane NICHTS nach innen - sonst
+//       stiessen sie beim Aufsetzen an die schon montierte Backplane
+//       (so war es bis 2026-11-27: Gewindedome der Waende 7.4 mm
+//       unter der Backplane-Kante, Nutzerbefund am gedruckten Teil).
 //    4. blende und wand_rechts anschrauben, Deckel zuletzt.
 // =====================================================================
 
@@ -61,7 +81,7 @@
 // sonst  = ein einzelnes Druckteil in Drucklage. Fertige Druckplatten
 //          mit mehreren Teilen gibt es bewusst nicht - das Anordnen
 //          auf dem Bett macht der Slicer besser (Nutzer 2026-11-26).
-teil = "alle";          // [alle, boden, wand_vorn, wand_hinten, blende, wand_rechts, deckel, deckel_einsatz, blende_einsatz, probe]
+teil = "alle";          // [alle, boden, wand, blende, wand_rechts, deckel, deckel_einsatz, blende_einsatz, probe]
 // Hardware in der Zusammenbau-Ansicht mitzeichnen
 zeige_hardware = true;
 
@@ -88,13 +108,11 @@ UEBERSTAND_SLOT5 = 6.0;
 wand        = 3.0;      // Wandstaerke
 luft        = 0.6;      // Luft um die Backplane (vorn, hinten, links)
 dom_h       = 12.0;     // Hoehe der Abstandsdome unter der Backplane
-// Der Boden ist dicker als die uebrigen Platten, weil nur in ihm eine
-// Kopfsenkung sitzt: das Gehaeuse soll flach stehen, ohne Fuesse. Unter
-// der Senkung muessen min_rest Millimeter stehen bleiben, sonst reisst
-// die selbstschneidende M3 den Boden an der Schraube aus (gemessen am
-// alten Stand: 0.81 mm Restmaterial im Boden, 0.41 mm in den
-// Seitenplatten). Deckel und Seitenplatten haben KEINE Senkung mehr -
-// dort tragen die vollen 3 mm, die Zylinderkoepfe liegen auf.
+// Der Boden ist 5 mm dick: er traegt die Backplane-Dome und die
+// Sockel, an die die Laengswaende geschraubt werden. (Bis 2026-11-27
+// sass in ihm eine 3 mm tiefe Zylinderkopfsenkung; die gibt es nicht
+// mehr, die Dicke ist geblieben, damit schon gedruckte Teile und die
+// Bauhoehe gleich bleiben.)
 boden_d     = 5.0;
 deckel_d    = 3.0;
 kopffrei    = 8.0;      // Luft ueber der Kartenoberkante (Griffe, Stecker)
@@ -113,11 +131,11 @@ trichter_z  = 10.0;
 trichter_x  = 0.8;
 
 /* [Schrauben] */
-// Alle von aussen sichtbaren Schrauben (Boden, Deckel, Seitenplatten)
-// sind SENKKOPFSCHRAUBEN und liegen ganz versenkt (Nutzer 2026-12-14).
-// Die Art waehlt Kernloch, Durchgangsloch und Senkung:
-//   metrisch - M3 Senkkopf DIN 7991 / ISO 10642, schneidet sich in den
-//              Kunststoff ein
+// Die Art waehlt Kernloch, Durchgangsloch und Senkung (Nutzer
+// 2026-12-14: "Mache das Konfigurierbar ob du Metrische Schrauben oder
+// kleine Holzschrauben verwendet werden"):
+//   metrisch - M3 Senkkopf DIN 7991 / ISO 10642 (DIN 965: Kopf 5.5 mm,
+//              liegt dann 0.45 mm tiefer), schneidet sich ein
 //   holz     - kleine Holz-/Spanplattenschraube 3.0 mm
 // Je Art: [Kernloch, Durchgangsloch, Kopfdurchmesser, Senkwinkel]
 schraube    = "metrisch";   // [metrisch, holz]
@@ -125,7 +143,6 @@ SCHRAUBE_METRISCH = [2.7, 3.4, 6.0, 90];
 SCHRAUBE_HOLZ     = [2.4, 3.4, 6.0, 90];
 senk_tiefer = 0.2;      // so weit liegt der Kopf UNTER der Oberflaeche
 senk_spiel  = 0.3;      // Senkung im Durchmesser groesser als der Kopf
-min_rest    = 2.0;      // Mindestmaterial unter dem Kopf (nur Boden geprueft)
 
 S_ = schraube == "holz" ? SCHRAUBE_HOLZ : SCHRAUBE_METRISCH;
 s_kern  = S_[0];
@@ -199,7 +216,8 @@ STROM_AUSSCHNITTE = [
 $fn = 48;
 
 // ---------------------------------------------------------------- Masse
-x0 = -(luft + wand);
+// x symmetrisch zu BP/2: links derselbe Freiraum wie rechts
+x0 = -(UEBERSTAND_SLOT5 + wand);
 x1 = BP + UEBERSTAND_SLOT5 + wand;
 y0 = -(luft + wand);
 y1 = BP + luft + wand;
@@ -213,49 +231,64 @@ z_karte_o = STECKHOEHE + KARTE_H;
 steg_oben = z_top - 4;              // Platz fuer den Deckelkragen
 kragen    = 3;                      // Deckelkragen, taucht in den Rahmen
 
-// Schraubpunkte Boden -> Laengswaende: liegen zwischen den Steckerreihen
-// und neben den Backplane-Domen (gegen die Bohrdatei der Backplane
-// geprueft). dom_boden_d ist der Aussendurchmesser dieser Dome; der
-// Positionierrand des Bodens wird an diesen Stellen ausgespart.
-BODEN_SCHRAUBE = [[30, yi0 + 3], [70, yi0 + 3],
-                  [30, yi1 - 3], [70, yi1 - 3]];
-dom_boden_d = 10;
-// Schraubpunkte Deckel -> Laengswaende. In x NICHT in die Ecke, sondern
-// 3.5 mm (links) bzw. 6 mm (rechts) vom Innenmass weg: der Dom hat
-// 11 mm Durchmesser und darf nicht in die Oeffnung einer Seitenplatte
-// ragen. Links darf er naeher heran, dort ist die Wand ohnehin
-// aufgeschnitten.
-DECKEL_SCHRAUBE = [[xi0 + 3.5, yi0 + 3.5], [xi1 - 6, yi0 + 3.5],
-                   [xi1 - 6, yi1 - 3.5], [xi0 + 3.5, yi1 - 3.5]];
-dom_deckel_d = 11;
+// Verschraubung Boden <-> Laengswaende: SOCKEL AUF DEM BODEN, die
+// Schraube geht WAAGRECHT von aussen durch die Wand in den Sockel.
+// Der Sockel steht unter der Backplane-Kante; das ist zulaessig, weil
+// der Boden VOR der Backplane da ist. Die Wand kommt danach von oben
+// und gleitet mit ihrer Innenflaeche am Sockel vorbei.
+// x-Lage zwischen den Steckerreihen und neben den Backplane-Domen
+// (gegen die Bohrdatei der Backplane geprueft, wie die frueheren Dome).
+BODEN_SCHRAUBE_X = [BP/2 - 20, BP/2 + 20];   // 29.9 / 69.9
+sockel_b    = 10;       // Breite in x
+sockel_t    = 8;        // Tiefe in y ab Wandinnenseite (Gewinde 8 mm)
+sockel_h    = 9;        // Hoehe; Oberkante 3 mm unter der Backplane
+z_boden_schraube = -(PCB_DICKE + dom_h) + sockel_h / 2;  // Lochmitte
+// Schraubpunkte Deckel -> Laengswaende. Symmetrisch zur Gehaeusemitte
+// (Nutzer 2026-11-27: der Deckel soll in beiden Lagen passen) - je
+// 5.5 mm vom Innenmass, also 8.5 mm von der Aussenkante. Der Dom hat
+// 10 mm Durchmesser; so ragt er rechts nicht in die Oeffnung der
+// Seitenplatte (0.5 mm Luft) und links nicht in den Luftschlitz bei
+// x = BP/2 - 40 (3.7 mm Luft).
+DECKEL_SCHRAUBE = [[xi0 + 5.5, yi0 + 3.5], [xi1 - 5.5, yi0 + 3.5],
+                   [xi1 - 5.5, yi1 - 3.5], [xi0 + 5.5, yi1 - 3.5]];
+dom_deckel_d = 10;
 // Schraubpunkte Seitenplatte -> Laengswand (y, z); die Gewinde sitzen in
 // den Saeulen an den Enden der beiden Fuehrungswaende. Gleiche Lage
 // links (blende) und rechts (wand_rechts).
-PLATTE_SCHRAUBE = [[yi0 + 3.5, 20], [yi1 - 3.5, 20],
-                   [yi0 + 3.5, 95], [yi1 - 3.5, 95]];
+// y = 4.5 mm vom Innenmass: die Kegelsenkung (6.3 mm) endet so 1.15 mm
+// vor der Plattenkante (bei 3.5 mm waeren es 0.1 mm gewesen).
+// z = 28 statt 20: bei z = 20 schnitt das Loch der Blende in das
+// Netzteilfenster (z 0..22, y ab 4) - mit Senkung noch mehr.
+PLATTE_SCHRAUBE = [[yi0 + 4.5, 28], [yi1 - 4.5, 28],
+                   [yi0 + 4.5, 95], [yi1 - 4.5, 95]];
 dom_bp_d  = 8;          // Abstandsdome der Backplane, aussen
 saeule_x  = 9;          // Laenge der Saeulen in x
-saeule_y  = 8;          // Tiefe der Saeulen in y (Wandung ums Gewinde)
+saeule_y  = 9;          // Tiefe der Saeulen in y (Wandung ums Gewinde)
 // Luftschlitze in den Fuehrungswaenden (x-Mitten zwischen den Kanaelen)
-LUEFT_X = [12, 29.6, 49.9, 70.2, 92];
+// Symmetrisch zu BP/2: Mitte, zwischen Slot 1/2 und 3/4, aussen.
+LUEFT_X = [for (o = [-40, -20.32, 0, 20.32, 40]) BP/2 + o];
 LUEFT_Y = [12 : 15 : 95];
 
-// Luftschlitze im Deckel (deckel_art = "einsatz") nur noch in den
-// Streifen links von Slot 1 und rechts von Slot 4; ueber den Karten
-// liegen die Einsaetze. y 12..88 haelt 3.6 mm Abstand zu den
-// Deckeldomen (bis y = 8.4 bzw. ab 91.4), x laesst je 2 mm zum Falz der
-// Einsatzoeffnungen und zum Kragen.
-DECKEL_LUEFT_X = [5, 93, 99];
-DECKEL_LUEFT_Y = [12, 88];
+// Luftschlitze im Deckel (deckel_art = "einsatz") nur in den Streifen
+// links von Slot 1 und rechts von Slot 4, ueber den Karten liegen die
+// Einsaetze. Je Streifen zwei Schlitze, 4 mm breit, x = BP/2 -+ 49.5
+// und -+ 43: je 2 mm zum Kragen (x = -3.7 / 103.5) und zum Falz der
+// Einsatzoeffnungen (bis 10.9 / ab 88.9). Der aeussere laeuft y 12..88
+// (3.1 mm zur Kragenaussparung der Deckeldome bis y = 8.9); der innere
+// ist kuerzer, daneben steht links die Gravur. Rechts liegt er um BP/2
+// gedreht, damit das Lochbild in beiden Deckellagen gleich bleibt.
+DECKEL_LUEFT_AUSSEN = [12, 88];         // y von..bis, Schlitz -+ 49.5
+DECKEL_LUEFT_INNEN  = [12, 60];         // y von..bis, Schlitz -+ 43
 
 // Blendenfenster in y: von der Stirnseite der vorderen Saeule bis zur
 // hinteren. Die Stirnseiten sind die Rastkanten des Blendeneinsatzes;
-// die unteren Schrauben der Blende (y = 2.9 / 96.5) liegen damit
+// die Schrauben der Blende (y = 3.9 / 95.9, z = 28 / 95) liegen
 // ausserhalb des Fensters.
 blende_fenster_y = [yi0 + saeule_y, yi1 - saeule_y];
 
 // Teilungsebene der Laengswaende: so weit reicht das tiefste Anbauteil
-// einer Wand nach innen (Deckeldom: 3.5 + 11/2 = 9 mm). 12 mm laesst
+// einer Wand nach innen (Saeule 9.8 mm, Deckeldom 3.5 + 10/2 = 8.5 mm).
+// 12 mm laesst
 // Luft und schneidet durch kein Bauteil.
 wand_tief = 12;
 
@@ -363,9 +396,10 @@ bl_ym = (blende_fenster_y[0] + blende_fenster_y[1]) / 2;
 bl_zm = (blende_fenster_z[0] + blende_fenster_z[1]) / 2;
 bl_L0 = blende_fenster_y[1] - blende_fenster_y[0];
 bl_B0 = blende_fenster_z[1] - blende_fenster_z[0];
-// Zungen der Blende bei z = 13: dort hat die Saeule (45-Grad-Anlauf bis
-// z = steg_z0 + saeule_y = 10) schon ihre volle Tiefe.
-bl_zv = 13 - bl_zm;
+// Zungen der Blende 0.5 mm ueber der Hoehe, ab der die Saeule (45-Grad-
+// Anlauf ab steg_z0) ihre volle Tiefe hat - darunter faende der Haken
+// keine Rastkante.
+bl_zv = steg_z0 + saeule_y + 0.5 + zunge_b/2 - bl_zm;
 module in_blende() {
     multmatrix([[0, 0, 1, x0], [1, 0, 0, bl_ym],
                 [0, 1, 0, bl_zm], [0, 0, 0, 1]]) children();
@@ -426,6 +460,17 @@ module fuehrungen() {
     }
 }
 
+// Gravur: Text in der xy-Ebene, mittig um den Ursprung, nach +z
+// gravur_t tief (der Aufrufer zieht sie von der Flaeche ab).
+gravur_t = 0.6;
+gravur_h = 5;           // Schrifthoehe
+module beschriftung(t, spiegeln = false) {
+    linear_extrude(gravur_t + 0.01)
+        mirror([spiegeln ? 1 : 0, 0, 0])
+            text(t, size = gravur_h, font = "Liberation Sans:style=Bold",
+                 halign = "center", valign = "center");
+}
+
 // ------------------------------------------------------------------ Dome
 module dom(x, y, z_unten, hoehe, d_aussen, d_loch, loch_tief) {
     translate([x, y, z_unten]) difference() {
@@ -439,8 +484,13 @@ module dom(x, y, z_unten, hoehe, d_aussen, d_loch, loch_tief) {
 // 45-Grad-Anlauf. x_von = linke Kante der Saeule.
 module saeule(x_von, y_wand, dir) {
     y_a = dir > 0 ? y_wand - 0.8 : y_wand - saeule_y;
+    // Anfang der 45-Grad-Schraege immer AN DER WAND. Bis 2026-11-27
+    // lag er bei der hinteren Wand (dir < 0) an der Innenkante der
+    // Saeule - dort klaffte ein Keil zwischen Saeule und Wand, und die
+    // beiden Waende waren nicht gleich (Verschnitt 729 mm3).
+    y_b = dir > 0 ? y_wand - 0.8 : y_wand - 0.01;
     hull() {
-        translate([x_von, y_a, steg_z0]) cube([saeule_x, 0.81, 0.01]);
+        translate([x_von, y_b, steg_z0]) cube([saeule_x, 0.81, 0.01]);
         translate([x_von, y_a, steg_z0 + saeule_y])
             cube([saeule_x, saeule_y + 0.8, 0.01]);
     }
@@ -453,26 +503,33 @@ module boden() {
     difference() {
         union() {
             translate([0, 0, z_bo_bot]) linear_extrude(boden_d) p_aussen();
-            // Positionierrand innen (fuehrt die Waende). An den
-            // Gewindedomen der Laengswaende ausgespart - ohne diese
-            // Aussparung setzt der Rahmen 3 mm zu hoch auf (gemessener
-            // Materialkonflikt von 206 mm3).
-            translate([0, 0, z_bo_top]) linear_extrude(3) difference() {
+            // Positionierrand innen (fuehrt die Waende)
+            translate([0, 0, z_bo_top]) linear_extrude(3)
                 difference() { p_innen(); offset(r = -2) p_innen(); }
-                for (p = BODEN_SCHRAUBE)
-                    translate(p) circle(d = dom_boden_d + 0.8);
+            // Sockel fuer die waagrechten Schrauben der Laengswaende,
+            // buendig mit der Aussenkante des Positionierrands
+            for (x = BODEN_SCHRAUBE_X) {
+                translate([x - sockel_b/2, yi0, z_bo_top - 0.01])
+                    cube([sockel_b, sockel_t, sockel_h + 0.01]);
+                translate([x - sockel_b/2, yi1 - sockel_t, z_bo_top - 0.01])
+                    cube([sockel_b, sockel_t, sockel_h + 0.01]);
             }
             // Abstandsdome fuer die Backplane (M3 schneidet sich ein)
             for (x = BP_LOCH_X) for (y = BP_LOCH_Y)
                 dom(x, y, z_bo_top, dom_h, dom_bp_d, s_kern, 10);
         }
-        // Senkloecher Boden -> Laengswand, Kopf von unten versenkt
-        for (p = BODEN_SCHRAUBE)
-            translate([p[0], p[1], z_bo_bot]) mirror([0, 0, 1])
-                senkloch(boden_d);
+        // Gravur oben auf der Bodenplatte, zwischen Domen und Schlitzen
+        translate([BP/2, 14, z_bo_top - gravur_t]) beschriftung("BODEN");
+        // Kernloecher in den Sockeln, waagrecht in y, durchgehend
+        for (x = BODEN_SCHRAUBE_X) {
+            translate([x, yi0 - 1, z_boden_schraube]) rotate([-90, 0, 0])
+                cylinder(d = s_kern, h = sockel_t + 2);
+            translate([x, yi1 + 1, z_boden_schraube]) rotate([90, 0, 0])
+                cylinder(d = s_kern, h = sockel_t + 2);
+        }
         // Luftschlitze
         translate([0, 0, z_bo_bot - 1]) linear_extrude(boden_d + 2)
-            for (x = [20 : 10 : 85]) schlitz_xy(x, BP/2, 56, 4);
+            for (o = [-30 : 10 : 30]) schlitz_xy(BP/2 + o, BP/2, 56, 4);
     }
 }
 
@@ -492,12 +549,16 @@ module rahmen_voll() {
             saeule(xi0, yi1, -1);                 // links hinten
             saeule(xi1 - saeule_x, yi0, +1);      // rechts vorn
             saeule(xi1 - saeule_x, yi1, -1);      // rechts hinten
-            // Gewindedome fuer den Deckel (ragen 2 mm in die Waende)
+            // Gewindedome fuer den Deckel (ragen 1.5 mm in die Waende)
             for (p = DECKEL_SCHRAUBE)
                 dom(p[0], p[1], z_top - 14, 14, dom_deckel_d, s_kern, 11);
-            // Gewindedome fuer die Bodenplatte
-            for (p = BODEN_SCHRAUBE)
-                dom(p[0], p[1], z_bo_top, 9, dom_boden_d, s_kern, 8);
+        }
+        // Durchgangsloecher zu den Sockeln des Bodens, Senkung aussen
+        for (x = BODEN_SCHRAUBE_X) {
+            translate([x, y0, z_boden_schraube]) rotate([90, 0, 0])
+                senkloch(wand);
+            translate([x, y1, z_boden_schraube]) rotate([-90, 0, 0])
+                senkloch(wand);
         }
         // Oeffnung links (blende) und rechts (wand_rechts): die Wand
         // zwischen den Fuehrungswaenden heraus
@@ -519,22 +580,29 @@ module rahmen_voll() {
         }
     }
 }
-// Die beiden Druckteile: senkrechte Teilung an den Ecken.
+// Das Druckteil "wand": senkrechte Teilung an den Ecken. Die hintere
+// Wand ist DIESELBE, um 180 Grad um die Hochachse durch BP/2 gedreht -
+// das geht, weil rahmen_voll() symmetrisch ist (Verschnitt-Test in
+// CHANGES.txt: gedrehte vordere gegen herausgeschnittene hintere Wand,
+// Differenz leer).
 module wand_vorn() {
-    intersection() {
-        rahmen_voll();
-        translate([x0 - 1, y0 - 1, z_bo_top - 1])
-            cube([x1 - x0 + 2, (yi0 + wand_tief) - (y0 - 1),
-                  z_top - z_bo_top + 2]);
+    difference() {
+        intersection() {
+            rahmen_voll();
+            translate([x0 - 1, y0 - 1, z_bo_top - 1])
+                cube([x1 - x0 + 2, (yi0 + wand_tief) - (y0 - 1),
+                      z_top - z_bo_top + 2]);
+        }
+        // Gravur innen, unter der Backplane zwischen den Sockeln und
+        // ueber dem Positionierrand des Bodens;
+        // gespiegelt, damit sie von innen gelesen richtig steht
+        translate([BP/2, yi0 + 0.01, z_bo_top + 6.5])
+            rotate([90, 0, 0]) beschriftung("WAND 2x", true);
     }
 }
 module wand_hinten() {
-    intersection() {
-        rahmen_voll();
-        translate([x0 - 1, yi1 - wand_tief, z_bo_top - 1])
-            cube([x1 - x0 + 2, (y1 + 1) - (yi1 - wand_tief),
-                  z_top - z_bo_top + 2]);
-    }
+    translate([BP/2, BP/2, 0]) rotate([0, 0, 180])
+        translate([-BP/2, -BP/2, 0]) wand_vorn();
 }
 
 // ======================================== SEITENPLATTEN (blende, rechts)
@@ -546,10 +614,7 @@ module seitenplatte(seite) {
     // Einschubrichtung, dort setzt sie einfach auf. Vorher wurde
     // platte_luft auch von der DICKE abgezogen, die Platte war also nur
     // 2.6 statt 3.0 mm stark.
-    // Keine Kopfsenkung: unter einer 2.2 mm tiefen Senkung blieben in
-    // 2.6 mm Platte 0.41 mm stehen (gemessen) - daran reisst eine
-    // selbstschneidende M3 aus. Die Zylinderkoepfe liegen jetzt aussen
-    // auf, dafuer tragen die vollen 3 mm.
+    // Kegelsenkung fuer Senkkopfschrauben aussen (Nutzer 2026-11-27).
     xa = seite < 0 ? x0 : xi1;                   // Innenkante in x
     difference() {
         translate([xa, yi0 + platte_luft, z_bo_top + platte_luft])
@@ -561,18 +626,23 @@ module seitenplatte(seite) {
         if (seite < 0)
             in_blende() rast_oeffnung(bl_L0, bl_B0, wand);
         // Senkloecher, Kopf aussen versenkt
+        xo = seite < 0 ? x0 : x1;                // Aussenflaeche
         for (p = PLATTE_SCHRAUBE)
-            if (seite < 0)
-                translate([x0, p[0], p[1]]) rotate([0, -90, 0])
-                    senkloch(wand);
-            else
-                translate([x1, p[0], p[1]]) rotate([0, 90, 0])
-                    senkloch(wand);
+            translate([xo, p[0], p[1]])
+                rotate([0, seite < 0 ? -90 : 90, 0]) senkloch(wand);
         // Luftschlitze: links oberhalb des Fensters, rechts ueber die
         // ganze Hoehe
         for (y = LUEFT_Y)
             schlitz_yz(y, seite < 0 ? 35 : 30, z_top - 10, 3.5,
                        xa - 1, wand + 2);
+        // Gravur innen, unterhalb des Fensters; so gedreht, dass sie
+        // von innen gelesen richtig steht
+        if (seite < 0)
+            translate([xi0 - gravur_t, BP/2, z_bo_top + 7])
+                rotate([90, 0, 90]) beschriftung("BLENDE LINKS");
+        else
+            translate([xi1 - 0.01, BP/2, z_bo_top + 7])
+                rotate([90, 0, 90]) beschriftung("RECHTS", true);
         // optionaler Schlitz fuer eine Karte in der Winkelbuchse (Slot 5)
         if (seite > 0 && slot5_schlitz)
             translate([xa - 1, 2, STECKHOEHE - 3])
@@ -609,11 +679,22 @@ module deckel() {
             // Oeffnung mit Falz ueber jedem Steckplatz
             for (xc = SLOT_X) im_deckel(xc)
                 rast_oeffnung(deckel_oeff_l, deckel_oeff_b, deckel_d);
-            // Luftschlitze in den Streifen neben den Karten
-            translate([0, 0, z_top - 1]) linear_extrude(deckel_d + 2)
-                for (x = DECKEL_LUEFT_X)
-                    translate([x, (DECKEL_LUEFT_Y[0] + DECKEL_LUEFT_Y[1])/2])
-                        schlitz_xy(0, 0, DECKEL_LUEFT_Y[1] - DECKEL_LUEFT_Y[0], 4);
+            // Luftschlitze in den Streifen neben den Karten; der innere
+            // rechts um BP/2 gedreht (gleiches Lochbild in beiden Lagen)
+            translate([0, 0, z_top - 1]) linear_extrude(deckel_d + 2) {
+                a = DECKEL_LUEFT_AUSSEN;  i = DECKEL_LUEFT_INNEN;
+                for (s = [-1, 1])
+                    schlitz_xy(BP/2 + s * 49.5, (a[0] + a[1])/2,
+                               a[1] - a[0], 4);
+                schlitz_xy(BP/2 - 43, (i[0] + i[1])/2, i[1] - i[0], 4);
+                schlitz_xy(BP/2 + 43, BP - (i[0] + i[1])/2, i[1] - i[0], 4);
+            }
+            // Gravur auf der Unterseite links, zwischen aeusserem
+            // Schlitz (bis x = 2.4) und Falz (ab 10.9), neben dem Ende
+            // des inneren Schlitzes, laengs in y
+            translate([BP/2 - 43.7, (DECKEL_LUEFT_INNEN[1] + 88) / 2 + 1,
+                       z_top - 0.01])
+                rotate([0, 0, 90]) beschriftung("DECKEL", true);
         }
         if (deckel_art == "offen")
             translate([0, 0, z_top - kragen - 1])
@@ -693,9 +774,6 @@ module druck_boden()  { translate([-x0, -y0, -z_bo_bot]) boden(); }
 module druck_wand_vorn() {
     translate([-x0, z_top, -y0]) rotate([90, 0, 0]) wand_vorn();
 }
-module druck_wand_hinten() {
-    translate([-x0, -z_bo_top, y1]) rotate([-90, 0, 0]) wand_hinten();
-}
 module druck_blende() {
     translate([-(z_bo_top + platte_luft), -(yi0 + platte_luft),
                x0 + wand])
@@ -724,8 +802,7 @@ module druck_blende_einsatz() {
 
 if (teil == "alle")             assembly();
 else if (teil == "boden")       druck_boden();
-else if (teil == "wand_vorn")   druck_wand_vorn();
-else if (teil == "wand_hinten") druck_wand_hinten();
+else if (teil == "wand")        druck_wand_vorn();
 else if (teil == "blende")      druck_blende();
 else if (teil == "wand_rechts") druck_wand_rechts();
 else if (teil == "deckel")      druck_deckel();

@@ -9,9 +9,9 @@ UEBERSICHT
   2. UEBERSTAND_SLOT5 6.0 mm - aus einem Foto geschaetzt, nicht gemessen
   6. Seitenplatten 135 x 101 x 3 mm - Verzug beim Druck nicht bewertet
  10. Dome 2.65 statt 2.7 mm, Deckel 3.0 statt 3.2 mm - nach dem Druck
- 11. DECKEL_AUSSCHNITT fuer die Karte mit Pfostenleiste - aus Foto
+ 15. DECKEL_AUSSCHNITT fuer die Karte mit Pfostenleiste - aus Foto
      geschaetzt, Masse fehlen
- 12. STROM_AUSSCHNITTE im Blendeneinsatz - aus Foto geschaetzt, messen
+ 16. STROM_AUSSCHNITTE im Blendeneinsatz - aus Foto geschaetzt, messen
 
 PRUEFLISTE - UEBERSICHT
   Hardware (eigener MECB-Aufbau)
@@ -19,8 +19,9 @@ PRUEFLISTE - UEBERSICHT
   2b. Ueberstand der Winkelbuchse von Slot 5 nachmessen
   3.  Testteil "probe" drucken: Kanal, Einfuehrtrichter, M3-Gewinde
   7.  Steifigkeit der vierteiligen Verbindung am gedruckten Teil pruefen
-  13. Rasteinsaetze drucken: rasten sie ein, halten sie, gehen sie raus?
-  14. Senkkopfschrauben: ganz versenkt, haelt der 1.35-mm-Lochrand?
+  11. Stand 2026-11-27 drucken: Aufsetzen, Sockel, Senkungen, Tausch, USB
+  17. Rasteinsaetze drucken: rasten sie ein, halten sie, gehen sie raus?
+  18. Senkkopfschrauben: ganz versenkt, haelt der 1.35-mm-Lochrand?
 
 ------------------------------------------------------------
 
@@ -65,7 +66,7 @@ PRUEFLISTE - UEBERSICHT
           im Druck weich anfuehlt: deckel_d auf 4 mm (kostet 1 mm
           Bauhoehe).
 
-[ ] 11. DECKEL_AUSSCHNITT (MECB_Gehaeuse.scad) fuer die Karte mit der
+[ ] 15. DECKEL_AUSSCHNITT (MECB_Gehaeuse.scad) fuer die Karte mit der
        2x13-Pfostenleiste, Klinkenbuchse und Litzen an der Oberkante
        (Fotos 2026-12-13). Der eingetragene Wert [[23, 63, -6, 6]] ist
        aus einem Foto geschaetzt; offen ist sogar, auf welcher Seite
@@ -77,7 +78,7 @@ PRUEFLISTE - UEBERSICHT
        breitere Deckeloeffnung (deckel_oeff_b je Slot statt fuer alle).
        Dann STL mit deckel_einsatz="ausschnitt" erzeugen.
 
-[ ] 12. STROM_AUSSCHNITTE (MECB_Gehaeuse.scad) im Blendeneinsatz: Lage
+[ ] 16. STROM_AUSSCHNITTE (MECB_Gehaeuse.scad) im Blendeneinsatz: Lage
        und Groesse von USB-C, Hohlbuchse, Schraubklemme und LED sind
        aus dem Foto mit Lineal am Blendenfenster geschaetzt (2026-12-13,
        Genauigkeit etwa +-2 mm, die Hoehen wegen der Perspektive
@@ -109,10 +110,32 @@ Hardware (eigener MECB-Aufbau)
         Seitenplatten steif genug stehen, zeigt erst das gedruckte
         Teil. Zu pruefen: wackelt eine Wand, wenn das Gehaeuse auf der
         Seite liegt; sitzen die Stosskanten an den Ecken spaltfrei.
-        Falls nicht: zweites Schraubenpaar Boden -> Laengswand bei
-        x = 100, oder Nut/Feder an den Eckstoessen.
+        Falls nicht: drittes Paar Bodensockel bei x = 100 (waagrecht
+        verschraubt wie die bei x = 30/70), oder Nut/Feder an den
+        Eckstoessen.
 
-[ ] 13. Rasteinsaetze: einen Deckeleinsatz und den Blendeneinsatz
+[ ] 11. Teile des Stands 2026-11-27 drucken und am Aufbau pruefen.
+        Geaendert und neu zu drucken: boden (Sockel statt Senkloecher),
+        wand (2x, ersetzt wand_vorn/wand_hinten; keine Dome mehr,
+        waagrechte Senkloecher), deckel (symmetrisch, Senkungen,
+        Einsatzoeffnungen), blende (Fenster mit Einsatz) und
+        wand_rechts (Senkungen, Schrauben auf 4.5 mm und z = 28).
+        Alle Teile sind seit der Symmetrie 5.4 mm laenger - gedruckte
+        Teile des alten Stands passen nicht mehr zusammen. Zu pruefen:
+        a) lassen sich die Waende ueber der montierten Backplane mit
+           eingesteckten Karten von oben aufsetzen (gerechnet 0 mm3
+           Konflikt, der alte Stand hatte 2018 mm3)?
+        b) zieht eine M3x10-Senkkopfschraube waagrecht im Sockel
+           (Kernloch 2.7 mm, im Druck liegend - Loch evtl. oval)?
+        c) Senkkoepfe: siehe Punkt 18.
+        d) passt der Deckel in beiden Lagen, passen beide Waende und
+           beide Seitenplatten vertauscht?
+        e) sind die Gravuren (0.6 mm, Schrift 5 mm) lesbar?
+        f) reicht ein USB-C-/Hohlstecker durch den Blendeneinsatz bis
+           in die Buchse? Links liegen jetzt 6 mm Luft zwischen
+           Backplane-Kante und Blende (vorher 0.6 mm).
+
+[ ] 17. Rasteinsaetze: einen Deckeleinsatz und den Blendeneinsatz
         drucken. Zu pruefen: rasten sie ein, ohne dass eine Zunge
         bricht (Dehnung gerechnet 2.4 % Deckel, 0.9 % Blende - bei PLA
         am Deckel knapp); sitzen sie fest und ohne Klappern; lassen sie
@@ -122,8 +145,8 @@ Hardware (eigener MECB-Aufbau)
         STECKHOEHE 14.2 statt 13.5 nur 0.7 mm)? Stellschrauben:
         haken, zunge_d, einsatz_spiel, rast_t_deckel.
 
-[ ] 14. Senkkopfschrauben: liegen alle Koepfe ganz unter der
-        Oberflaeche (Boden, Deckel, Seitenplatten), und haelt der
-        1.35-mm-Lochrand unter dem Kegel in Deckel und Seitenplatten?
-        Mit der tatsaechlich verwendeten Schraubenart pruefen; bei
-        Holzschrauben auch, ob das Kernloch 2.4 mm passt.
+[ ] 18. Senkkopfschrauben: liegen alle Koepfe ganz unter der
+        Oberflaeche (Waende, Deckel, Seitenplatten; Senkung 6.3 mm
+        plus 0.2 mm tiefer), und haelt der 1.35-mm-Lochrand unter dem
+        Kegel? Mit der tatsaechlich verwendeten Schraubenart pruefen;
+        bei Holzschrauben auch, ob das Kernloch 2.4 mm passt.

@@ -19,7 +19,10 @@ der einteilige Rahmen 135 mm Bauhoehe.
 | MECB_Gehaeuse_wand_hinten.stl | Laengswand hinten, mit Kartenfuehrung    |
 | MECB_Gehaeuse_blende.stl      | linke Seite, Fenster fuer das Netzteil   |
 | MECB_Gehaeuse_wand_rechts.stl | rechte Seite, Lueftung                   |
-| MECB_Gehaeuse_deckel.stl      | Deckel mit Griffoeffnungen               |
+| MECB_Gehaeuse_deckel.stl      | Deckel mit 4 Oeffnungen fuer Einsaetze   |
+| ..._deckel_einsatz_luft.stl   | Deckeleinsatz mit Querschlitzen          |
+| ..._deckel_einsatz_zu.stl     | Deckeleinsatz geschlossen                |
+| ..._blende_einsatz.stl        | Blendeneinsatz, nur Stromanschluesse     |
 | MECB_Gehaeuse_probe.stl       | Testteil: ein Fuehrungskanal und ein Dom |
 
 Jedes Druckteil liegt in seiner STL-Datei schon in Drucklage: z = 0 ist
@@ -34,13 +37,17 @@ das Druckbett, x und y sind positiv.
 | wand_hinten | 112.4 | 134.9 | 15.0 | liegt auf der Aussenflaeche     |
 | blende      | 134.5 | 100.6 |  3.0 | liegt flach, Fenster unten      |
 | wand_rechts | 134.5 | 100.6 |  3.0 | liegt flach                     |
-| deckel      | 112.4 | 107.0 |  6.0 | Aussenseite unten, Kragen oben  |
+| deckel      | 112.4 | 107.0 |  8.0 | Aussenseite unten, Kragen oben  |
+| d._einsatz  |  87.7 |  16.7 |  9.6 | je Steckplatz einer, Zungen oben|
+| b._einsatz  |  86.7 |  23.7 | 13.6 | Aussenseite unten, Zungen oben  |
 | probe       |  44.0 |  14.0 | 40.0 | zuerst drucken                  |
 
 Aussenmass des Gehaeuses: 112.4 x 107.0 x 142.9 mm. Groesster
 Bettbedarf: 134.9 mm in einer Achse. Kein Teil braucht
-Stuetzmaterial; alle Anbauteile (Stege, Saeulen, Dome) zeigen in
-Drucklage nach oben.
+Stuetzmaterial; alle Anbauteile (Stege, Saeulen, Dome, Rastleisten,
+Rastzungen) zeigen in Drucklage nach oben. Die Senkungen liegen am
+Bett (Boden, Deckel) oder oben (Seitenplatten); als Kegel mit 45 Grad
+druckt sich auch die Senkung am Bett ohne Stuetzen.
 
 ## Mehrere Teile in einem Druck
 
@@ -50,8 +57,8 @@ Slicer besser: alle gewuenschten STL-Dateien laden und automatisch
 anordnen lassen - der Slicer kennt das eigene Bett, den
 Reinigungsbereich und die Teile, die man gerade NICHT drucken will.
 
-Auf ein Bett von 256 x 256 mm (Bambu Lab P2S) gehen die sieben Teile
-ohnehin nicht in einem Durchgang: ihre Grundflaechen sind zusammen
+Auf ein Bett von 256 x 256 mm (Bambu Lab P2S) gehen die sieben grossen
+Teile ohnehin nicht in einem Durchgang: ihre Grundflaechen sind zusammen
 82058 mm^2, das Bett hat 65536 mm^2 - das reicht auch bei lueckenlosem
 Packen nicht. Jedes EINZELNE Teil passt dagegen bequem, das groesste
 braucht 134.9 mm in einer Achse.
@@ -61,19 +68,66 @@ braucht 134.9 mm in einer Achse.
 Die beiden Laengswaende tragen alle Gewinde. Boden und Deckel klammern
 sie von unten und oben, die beiden Seitenplatten ziehen sie zusammen.
 
-| Verbindung                | Schrauben | Kopf                      |
-|---------------------------|-----------|---------------------------|
-| Backplane -> Boden        | 6x M3x8   | auf der Backplane         |
-| Laengswand -> Boden       | 4x M3x12  | in der Senkung des Bodens |
-| Deckel -> Laengswand      | 4x M3x12  | liegt oben auf            |
-| blende -> Laengswand      | 4x M3x10  | liegt aussen auf          |
-| wand_rechts -> Laengswand | 4x M3x10  | liegt aussen auf          |
+| Verbindung                | Schrauben         | Kopf                  |
+|---------------------------|-------------------|-----------------------|
+| Backplane -> Boden        | 6x M3x8           | auf der Backplane     |
+| Laengswand -> Boden       | 4x M3x12 Senkkopf | versenkt, Boden unten |
+| Deckel -> Laengswand      | 4x M3x12 Senkkopf | versenkt, Deckel oben |
+| blende -> Laengswand      | 4x M3x10 Senkkopf | versenkt, aussen      |
+| wand_rechts -> Laengswand | 4x M3x10 Senkkopf | versenkt, aussen      |
 
-Die Seitenplatten brauchen M3x10, nicht M3x12: 3 mm Platte plus 9 mm
-Gewinde waeren 1 mm mehr, als die Bohrung in der Saeule tief ist (8 mm).
+Laengen sind Gesamtlaengen mit Kopf. Die Seitenplatten brauchen M3x10,
+nicht M3x12: 3 mm Platte plus 9 mm Gewinde waeren 1 mm mehr, als die
+Bohrung in der Saeule tief ist (8 mm).
 
-Alle Schrauben schneiden sich selbst in den Kunststoff (Kernloch
-2.7 mm).
+Alle Schrauben schneiden sich selbst in den Kunststoff. Der Parameter
+`schraube` waehlt die Schraubenart; je Art stehen Kernloch,
+Durchgangsloch, Kopfdurchmesser und Senkwinkel in der scad:
+
+| schraube   | Schraube                     | Kernloch | Loch   | Kopf   |
+|------------|------------------------------|---------:|-------:|-------:|
+| "metrisch" | M3 Senkkopf DIN 7991         |   2.7 mm | 3.4 mm | 6.0 mm |
+| "holz"     | Holz-/Spanplattenschr. 3.0mm |   2.4 mm | 3.4 mm | 6.0 mm |
+
+Die Senkung ist ein 90-Grad-Kegel, 0.3 mm groesser als der Kopf, und
+0.2 mm tiefer (`senk_tiefer`), damit der Kopf ganz unter der
+Oberflaeche liegt. Andere Schrauben: die Zeile `SCHRAUBE_METRISCH` bzw.
+`SCHRAUBE_HOLZ` anpassen, die STL-Dateien neu erzeugen.
+
+## Rasteinsaetze in Deckel und Blende
+
+Deckel und Blende haben Oeffnungen, in die von aussen ein Einsatz
+einrastet (Nutzerentscheidung 2026-12-14). Die Oeffnungen sind fuer
+alle Einsaetze gleich; die Aussparungen fuer eine bestimmte Karte oder
+fuer die Stromanschluesse traegt der Einsatz.
+
+- **Deckel:** ueber jedem Steckplatz eine Oeffnung 15 x 86 mm, aussen
+  ein Falz 1 mm breit und 1.2 mm tief, in dem die Platte des Einsatzes
+  buendig liegt. Unter dem Deckel sitzt an jedem Oeffnungsende eine
+  Rastleiste (1.5 x 10 mm, 5 mm tief). Die Rastzungen des Einsatzes
+  (8 x 1 mm, 6.6 mm lang) greifen mit 0.7 mm Haken hinter diese
+  Leisten; sie enden 1.4 mm ueber der Kartenoberkante.
+- **Blende:** das Fenster reicht in y von der Stirnseite der vorderen
+  Saeule bis zur hinteren (85 mm) und in z von 0 bis 22 mm. Die
+  Stirnseiten der Saeulen sind die Rastkanten; die Zungen des
+  Blendeneinsatzes (10.6 mm lang) greifen hinter ihr Ende bei
+  9 mm Tiefe. Die unteren Schrauben der Blende liegen damit ausserhalb
+  des Fensters.
+
+Einsaetze fuer den Deckel (`teil="deckel_einsatz"`, Parameter
+`deckel_einsatz`): `luft` mit 13 Querschlitzen 3 x 9 mm, `zu`
+geschlossen, `ausschnitt` mit den Rechtecken aus `DECKEL_AUSSCHNITT`
+(fuer Karten mit Steckern an der Oberkante). Der Blendeneinsatz
+(`teil="blende_einsatz"`) hat die Aussparungen aus
+`STROM_AUSSCHNITTE`. BEIDE LISTEN SIND AUS FOTOS GESCHAETZT, nicht
+gemessen - vor dem Druck an Karte bzw. Netzteil nachmessen (TODO).
+
+Der Deckel hat ausserhalb der Einsaetze Luftschlitze links von Slot 1
+und rechts von Slot 4 (x = 5, 93, 99; y = 12..88).
+
+Zum Loesen eines Einsatzes beide Zungen von innen zusammendruecken -
+beim Deckel also Deckel abnehmen. Die Dehnung der Zungen beim
+Einrasten: Deckel 2.4 %, Blende 0.9 % (`1.5 t f / L^2`).
 
 ## Mindestdicken
 
@@ -82,26 +136,30 @@ duennstes Mass hin geprueft. Die kritische Groesse ist nicht die Wand,
 sondern das Material, das einen Schraubenkopf haelt - gemessen an der
 Geometrie, nicht aus den Parametern gerechnet:
 
-| Stelle                            | vorher  | jetzt   |
-|-----------------------------------|--------:|--------:|
-| Wand, Deckel                      | 3.00 mm | 3.00 mm |
-| Seitenplatten (blende, rechts)    | 2.60 mm | 3.00 mm |
-| Boden                             | 3.00 mm | 5.00 mm |
-| Material unter Kopfsenkung, Boden | 0.81 mm | 2.01 mm |
-| Material am Schraubloch, Deckel   | 0.81 mm | 3.00 mm |
-| Material am Schraubloch, Platten  | 0.41 mm | 3.00 mm |
-| Wandung um ein M3-Gewinde, Dome   | 2.15 mm | 2.65 mm |
-| Wandung um ein M3-Gewinde, Saeule | 2.15 mm | 3.15 mm |
+| Stelle                                  |    Mass |
+|-----------------------------------------|--------:|
+| Wand, Deckel                            | 3.00 mm |
+| Seitenplatten (blende, rechts)          | 3.00 mm |
+| Boden                                   | 5.00 mm |
+| Lochrand unter dem Senkkegel, Boden     | 3.35 mm |
+| Lochrand unter dem Senkkegel, Deckel    | 1.35 mm |
+| Lochrand unter dem Senkkegel, Platten   | 1.35 mm |
+| Senkung bis Blendenfenster-Falz, aussen | 0.35 mm |
+| Wandung um ein M3-Gewinde, Dome         | 2.65 mm |
+| Wandung um ein M3-Gewinde, Saeule       | 3.15 mm |
 
-Die Senkung sitzt nur noch **im Boden** - dort muss sie sein, damit das
-Gehaeuse ohne Fuesse flach steht; deshalb ist der Boden 5 mm dick, so
-dass unter der 3 mm tiefen Senkung noch `min_rest` = 2 mm stehen. In
-Deckel und Seitenplatten gibt es keine Senkung mehr, dort tragen die
-vollen 3 mm und die Zylinderkoepfe liegen auf.
+Alle von aussen sichtbaren Schrauben sind Senkkopfschrauben und liegen
+ganz versenkt (Nutzerentscheidung 2026-12-14). Die Senkung ist 1.65 mm
+tief (Kegel 1.45 mm plus 0.2 mm). In den 3-mm-Platten bleibt darunter
+ein Lochrand von 1.35 mm - weniger als die 2 mm (`min_rest`), die fuer
+einen aufliegenden Zylinderkopf gelten. Ein Senkkopf traegt aber auf
+dem Kegel, nicht auf dem Lochrand; ob das am gedruckten Teil haelt, ist
+ein Pruefpunkt (TODO).
 
-Die Seitenplatten waren 2.6 statt 3.0 mm, weil `platte_luft` auch von
-der Dicke abgezogen wurde. Luft braucht eine Platte aber nur in y und
-z; x ist ihre Einschubrichtung, dort setzt sie buendig auf.
+An den beiden unteren Schrauben der Blende (y = 2.9 / 96.5, z = 20)
+bleiben an der Aussenflaeche 0.35 mm zwischen Senkung und dem Falz des
+Blendenfensters; im Falz selbst (1.2 mm tief) ist der Kegel schon auf
+4.3 mm geschrumpft, dort sind es 1.35 mm.
 
 ### Einordnung nach den gaengigen Konstruktionsregeln
 
@@ -177,7 +235,7 @@ Problem, weil die Waende zuletzt kommen.
 | Kanalbreite oben (Einfuehrtrichter) | 4.6 mm                       |
 | Fuehrungstiefe an der Kartenkante   | 1.6 mm je Seite              |
 | Luft ueber der Kartenoberkante      | 8.0 mm, mit Deckel 5.0 mm    |
-| Griffoeffnung im Deckel je Slot     | 16 x 34 mm, Griffweg 11 mm   |
+| Einsatzoeffnung im Deckel je Slot   | 15 x 86 mm                   |
 
 Der Einfuehrtrichter sitzt auf den obersten 10 mm der Stege: dort weicht
 der Steg in x um 0.8 mm nach aussen (der Kanal wird breiter) und zieht
@@ -187,37 +245,29 @@ also nicht auf 3.0 mm genau treffen.
 Der senkrechte Weg einer Karte aus dem Steckplatz heraus ist frei
 geprueft - eine Karte laesst sich gerade nach oben herausziehen.
 
-Zum Anfassen bleiben ueber der Kartenoberkante nur 8 mm. Deshalb hat
-der Deckel ueber jedem Steckplatz eine GRIFFOEFFNUNG von 16 x 34 mm
-(Nutzerentscheidung 2026-11-22). Durch sie greift man die
-Kartenoberkante bei aufgesetztem Deckel, kann eine Karte niederdruecken
-und sie zum Loesen anheben. Der Griffweg ist 11 mm tief (8 mm Luft plus
-3 mm Deckel) und bis auf die Kartenoberkante frei geprueft; zwischen
-zwei Oeffnungen bleiben bei 20.32 mm Steckplatz-Teilung 4.32 mm
-Material stehen.
-
-WAS DIE OEFFNUNG NICHT LEISTET: eine Karte ganz herausziehen, ohne den
-Deckel abzunehmen. Durch die 34 mm lange Oeffnung passt eine 99.8 mm
-lange Karte nicht hindurch, die Karte kann also nur um die 8 mm Luft
-steigen, bis sie unter den Deckel stoesst. Ob das eine DIN-41612-
-Paarung bereits trennt, haengt an deren Steckkontaktlaenge und ist
-nicht geprueft (siehe TODO.txt Punkt 8). Zum Kartenwechsel bleibt es
-beim Deckel abnehmen - vier Schrauben.
-
-Die Luftschlitze des Deckels liegen dafuer jetzt in zwei Baendern vor
-und hinter den Griffoeffnungen (y = 6..30.4 und 69.4..93.8). Vorher
-standen sie alle 9 mm in einer Reihe quer ueber den Deckel; in
-derselben y-Lage wie die Griffoeffnungen waere an mehreren Stellen
-weniger als 1 mm Material stehen geblieben, weil die Steckplaetze alle
-20.32 mm sitzen.
+Zum Kartenwechsel wird der Deckel abgenommen (vier Schrauben). Ohne
+Einsatz gibt die Deckeloeffnung eines Steckplatzes 15 x 86 mm der
+Kartenoberkante frei; Stecker an der Oberkante einer Karte bekommen
+ihre Aussparung im Einsatz (siehe "Rasteinsaetze in Deckel und
+Blende").
 
 ## STL-Dateien neu erzeugen
 
 ```bash
-for t in boden wand_vorn wand_hinten blende wand_rechts deckel probe; do
+for t in boden wand_vorn wand_hinten blende wand_rechts deckel probe \
+         blende_einsatz; do
     openscad -o "MECB_Gehaeuse_$t.stl" -D "teil=\"$t\"" MECB_Gehaeuse.scad
 done
+for a in luft zu; do
+    openscad -o "MECB_Gehaeuse_deckel_einsatz_$a.stl" \
+        -D 'teil="deckel_einsatz"' -D "deckel_einsatz=\"$a\"" \
+        MECB_Gehaeuse.scad
+done
 ```
+
+Mit Holzschrauben: zusaetzlich `-D 'schraube="holz"'`. Ein Einsatz
+mit Aussparungen fuer eine Karte: `-D 'deckel_einsatz="ausschnitt"'`,
+vorher `DECKEL_AUSSCHNITT` auf die gemessenen Werte setzen.
 
 Von der Zusammenbau-Ansicht (`teil="alle"`) wird KEINE STL-Datei
 erzeugt. Sie ist nur zum Ansehen in OpenSCAD (F5) gedacht; als Datei

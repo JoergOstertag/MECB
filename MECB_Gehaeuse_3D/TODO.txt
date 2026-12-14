@@ -9,6 +9,9 @@ UEBERSICHT
   2. UEBERSTAND_SLOT5 6.0 mm - aus einem Foto geschaetzt, nicht gemessen
   6. Seitenplatten 135 x 101 x 3 mm - Verzug beim Druck nicht bewertet
  10. Dome 2.65 statt 2.7 mm, Deckel 3.0 statt 3.2 mm - nach dem Druck
+ 11. DECKEL_AUSSCHNITT fuer die Karte mit Pfostenleiste - aus Foto
+     geschaetzt, Masse fehlen
+ 12. STROM_AUSSCHNITTE im Blendeneinsatz - aus Foto geschaetzt, messen
 
 PRUEFLISTE - UEBERSICHT
   Hardware (eigener MECB-Aufbau)
@@ -16,7 +19,8 @@ PRUEFLISTE - UEBERSICHT
   2b. Ueberstand der Winkelbuchse von Slot 5 nachmessen
   3.  Testteil "probe" drucken: Kanal, Einfuehrtrichter, M3-Gewinde
   7.  Steifigkeit der vierteiligen Verbindung am gedruckten Teil pruefen
-  8.  Steckkontaktlaenge DIN 41612 messen - reichen 8 mm Hub?
+  13. Rasteinsaetze drucken: rasten sie ein, halten sie, gehen sie raus?
+  14. Senkkopfschrauben: ganz versenkt, haelt der 1.35-mm-Lochrand?
 
 ------------------------------------------------------------
 
@@ -61,6 +65,25 @@ PRUEFLISTE - UEBERSICHT
           im Druck weich anfuehlt: deckel_d auf 4 mm (kostet 1 mm
           Bauhoehe).
 
+[ ] 11. DECKEL_AUSSCHNITT (MECB_Gehaeuse.scad) fuer die Karte mit der
+       2x13-Pfostenleiste, Klinkenbuchse und Litzen an der Oberkante
+       (Fotos 2026-12-13). Der eingetragene Wert [[23, 63, -6, 6]] ist
+       aus einem Foto geschaetzt; offen ist sogar, auf welcher Seite
+       der Karte die Leiste sitzt. Zu messen: y-Lage von Leiste,
+       Buchse und Litzen ab der Kartenkante, Abstand der Leiste von
+       der Kartenflaeche, Breite des Flachbandsteckers samt Kabel.
+       Grenze: im Einsatz sind innen nur 12.7 mm frei (Oeffnung
+       15 mm). Reicht das nicht, braucht dieser Steckplatz eine
+       breitere Deckeloeffnung (deckel_oeff_b je Slot statt fuer alle).
+       Dann STL mit deckel_einsatz="ausschnitt" erzeugen.
+
+[ ] 12. STROM_AUSSCHNITTE (MECB_Gehaeuse.scad) im Blendeneinsatz: Lage
+       und Groesse von USB-C, Hohlbuchse, Schraubklemme und LED sind
+       aus dem Foto mit Lineal am Blendenfenster geschaetzt (2026-12-13,
+       Genauigkeit etwa +-2 mm, die Hoehen wegen der Perspektive
+       unsicherer). Am Netzteil messen (y ab Backplane-Kante, z ueber
+       der Backplane-Oberseite), eintragen, blende_einsatz neu erzeugen.
+
 ------------------------------------------------------------
 PRUEFLISTE
 ------------------------------------------------------------
@@ -89,13 +112,18 @@ Hardware (eigener MECB-Aufbau)
         Falls nicht: zweites Schraubenpaar Boden -> Laengswand bei
         x = 100, oder Nut/Feder an den Eckstoessen.
 
-[ ] 8.  Hub bei aufgesetztem Deckel. Die Griffoeffnungen im Deckel
-        (16 x 34 mm je Steckplatz, Nutzerentscheidung 2026-11-22) geben
-        die Kartenoberkante frei, aber eine Karte kann nur um die
-        kopffrei-Luft von 8 mm steigen - durch die 34 mm lange Oeffnung
-        passt eine 99.8 mm lange Karte nicht hindurch. Zu messen: wie
-        tief stecken die DIN-41612-Kontakte, also wieviel Hub zum
-        Trennen noetig ist. Reichen 8 mm nicht, bleibt es dabei, zum
-        Kartenwechsel den Deckel abzunehmen (vier Schrauben) - oder
-        kopffrei wird auf den gemessenen Wert plus Reserve erhoeht
-        (kostet dieselbe Hoehe am Gehaeuse).
+[ ] 13. Rasteinsaetze: einen Deckeleinsatz und den Blendeneinsatz
+        drucken. Zu pruefen: rasten sie ein, ohne dass eine Zunge
+        bricht (Dehnung gerechnet 2.4 % Deckel, 0.9 % Blende - bei PLA
+        am Deckel knapp); sitzen sie fest und ohne Klappern; lassen sie
+        sich mit zusammengedrueckten Zungen wieder loesen; ist der
+        0.7-mm-Ueberhang der Rastflaeche sauber gedruckt. Bleiben die
+        Deckelzungen ueber der Karte frei (gerechnet 1.4 mm, bei
+        STECKHOEHE 14.2 statt 13.5 nur 0.7 mm)? Stellschrauben:
+        haken, zunge_d, einsatz_spiel, rast_t_deckel.
+
+[ ] 14. Senkkopfschrauben: liegen alle Koepfe ganz unter der
+        Oberflaeche (Boden, Deckel, Seitenplatten), und haelt der
+        1.35-mm-Lochrand unter dem Kegel in Deckel und Seitenplatten?
+        Mit der tatsaechlich verwendeten Schraubenart pruefen; bei
+        Holzschrauben auch, ob das Kernloch 2.4 mm passt.

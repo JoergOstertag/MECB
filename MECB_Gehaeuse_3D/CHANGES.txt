@@ -453,3 +453,78 @@ README: Abschnitt "Mehrere Teile in einem Druck" an der Stelle des
 Plattenabschnitts - warum es keine Platten gibt, und dass die sieben
 Teile auf ein 256-mm-Bett ohnehin nicht in einen Druck passen (82058
 gegen 65536 mm^2), jedes einzelne aber bequem.
+
+============================================================
+2026-12-14 14:05
+============================================================
+Rasteinsaetze in Deckel und Blende, Senkkopfschrauben ganz versenkt
+(metrisch oder Holzschraube waehlbar), Blendenfenster neu begrenzt.
+
+Prompt: "Deckel: an jedem Steckplatz kommt eine Aussparung in die dann
+verschiedene einrastende Decke eingeklickt werden können die dann die
+entsprechenden Aussparungen für die entsprechende Karte enthalten
+werden." / "schau dir die Senkkopf schrauben an. Diese sollten ganz
+versenkt sein. Das ist evtl. unterschiedlich je nachdem welche
+Schrauben verwendet werden. Mache das Konfigurierbar ob du Metrische
+Schrauben oder kleine Holzschrauben verwendet werden." / "Auf dem Bild
+sieht man seitlich eine Öffnung in der auch Sachen rauskommen können
+auch hier die Größe der Öffnung optmieren. Aber zusätzlich einen Snap
+in Deckel machen, so daß Seitlich (bis auf Strom) alles zu ist."
+(dazu Fotos vom gedruckten Gehaeuse, 2026-12-13, unter Bilder/ nicht
+eingecheckt)
+
+Befunde aus den Fotos:
+- Die Karte in Slot 1 hat oben eine 2x13-Pfostenleiste mit Kabel; der
+  Steg zwischen Griffoeffnung und Luftschlitz war dafuer von Hand
+  weggeschnitten.
+- Die unteren Schraubloecher der Blende (y = 2.9 / 96.5, z = 20, Loch
+  3.4 mm) lagen 0.6 mm im Fenster (y 4..96, z 0..22) und waren halb
+  offen; dort sassen keine Schrauben.
+- Die Zylinderkoepfe standen ueber die Flaechen vor; der Nutzer
+  verwendet Senkkopfschrauben.
+
+Deckel: Griffoeffnungen 16 x 34 mm und die Luftschlitzbaender entfallen.
+Je Steckplatz eine Oeffnung 15 x 86 mm mit Falz aussen (1 mm breit,
+1.2 mm tief) und zwei Rastleisten unter dem Deckel (1.5 x 10 mm,
+5 mm tief). Luftschlitze nur noch links von Slot 1 und rechts von
+Slot 4 (x = 5, 93, 99; y = 12..88). Neue Teile deckel_einsatz (luft,
+zu, ausschnitt): Platte buendig im Falz, Koerper in der Oeffnung, an
+beiden Enden eine Rastzunge 8 x 1 x 6.6 mm mit 0.7-mm-Haken.
+Deckelhoehe in Drucklage jetzt 8.0 statt 6.0 mm (Rastleisten).
+
+Blende: das Fenster reicht in y jetzt von Saeulenstirn zu Saeulenstirn
+(7.4..92.4 statt 4..96), z bleibt 0..22. Damit liegen die unteren
+Schrauben ausserhalb, und die Saeulenstirnen sind die Rastkanten des
+neuen Teils blende_einsatz (Zungen 10.6 mm, greifen hinter das
+Saeulenende bei 9 mm Tiefe). Aussparungen des Blendeneinsatzes aus
+STROM_AUSSCHNITTE - aus dem Foto mit Lineal geschaetzt (TODO 12).
+
+Schrauben: neuer Parameter schraube = "metrisch" | "holz" mit je
+[Kernloch, Durchgangsloch, Kopf, Winkel] = [2.7, 3.4, 6.0, 90] bzw.
+[2.4, 3.4, 6.0, 90]. Modul senkloch(): 90-Grad-Kegel 6.3 mm, 0.2 mm
+unter die Flaeche vertieft, in Boden, Deckel und beiden Seitenplatten.
+m3_kern/m3_frei/m3_kopf ersetzt durch s_kern/s_frei/s_senk. Unter dem
+Kegel bleiben 1.35 mm Lochrand in den 3-mm-Platten (TODO 14).
+
+TODO-Punkt 8 (Hub durch die Griffoeffnung, Steckkontaktlaenge DIN
+41612) entfaellt: es gibt keine Griffoeffnung mehr, der Kartenwechsel
+geht ueber das Abnehmen des Deckels. Neu: 11, 12 (Masse fehlen), 13,
+14 (Pruefliste).
+
+Verifikation (OpenSCAD 2026.07.26 Nightly):
+- alle Teile rendern ohne Warnung, auch schraube="holz" und
+  deckel_einsatz="ausschnitt".
+- Verschnitte (intersection, STL-Huelle): Deckel mit vier Einsaetzen
+  und Blende mit Einsatz -> nur Beruehrflaechen (Falzauflage bei
+  z = 123.12, Dicke 0); Blendeneinsatz gegen wand_vorn+wand_hinten,
+  Deckeleinsaetze gegen die vier Karten, Blendeneinsatz gegen die
+  Backplane -> leer.
+- Rastueberdeckung gerechnet: Deckel 0.55 mm (Haken bis 43.55, Leiste
+  ab 43.0 mm von der Mitte), Blende 0.55 mm (Haken bis y = 6.85, Saeule
+  ab 7.4). Zungenspitze Deckel 1.4 mm ueber der Kartenoberkante.
+- Bilder der Baugruppe und eines Schnitts durch Zunge und Leiste
+  angesehen.
+- STL-Dateien neu erzeugt, dazu MECB_Gehaeuse_deckel_einsatz_luft.stl,
+  _deckel_einsatz_zu.stl, _blende_einsatz.stl.
+Nicht geprueft: alles am gedruckten Teil (TODO 13, 14); die
+Aussparungsmasse sind geschaetzt (TODO 11, 12).

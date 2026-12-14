@@ -25,19 +25,24 @@
 //  klammern sie, die beiden Seitenplatten ziehen sie zusammen.
 //
 //  Teile:  boden + wand_vorn + wand_hinten + blende + wand_rechts
-//          + deckel   (+ probe zum Vorabtest)
-//  Schrauben, alle selbstschneidend in den Kunststoff:
-//    6x M3x8   Backplane auf die Dome des Bodens
-//    4x M3x12  Boden an die Laengswaende, Kopf in der Senkung
-//    4x M3x12  Deckel an die Laengswaende, Kopf liegt oben auf
-//    4x M3x10  blende, 4x M3x10 wand_rechts, Kopf liegt aussen auf.
+//          + deckel + 4x deckel_einsatz + blende_einsatz
+//          (+ probe zum Vorabtest)
+//  Schrauben, alle selbstschneidend in den Kunststoff; metrisch oder
+//  kleine Holzschrauben 3.0 mm, Parameter "schraube". Laengen sind
+//  Gesamtlaengen mit Kopf:
+//    6x M3x8   Backplane auf die Dome des Bodens (Kopf auf der Platine)
+//    4x M3x12  Senkkopf, Boden an die Laengswaende
+//    4x M3x12  Senkkopf, Deckel an die Laengswaende
+//    4x M3x10  Senkkopf, blende, 4x M3x10 Senkkopf, wand_rechts.
 //              M3x12 waere hier 1 mm zu lang: 3 mm Platte plus 9 mm
 //              Gewinde gegen eine nur 8 mm tiefe Bohrung in der Saeule.
+//  Alle Senkkoepfe liegen senk_tiefer (0.2 mm) unter der Oberflaeche.
 //
 //  MINDESTDICKEN (Nutzerauftrag 2026-11-22, damit nichts ausbricht):
-//  Waende, Deckel und Seitenplatten 3 mm; der Boden 5 mm, weil nur er
-//  eine Kopfsenkung hat und unter ihr min_rest = 2 mm stehen bleiben
-//  muessen. Deckel und Seitenplatten haben deshalb keine Senkung mehr.
+//  Waende, Deckel und Seitenplatten 3 mm, der Boden 5 mm. Unter einem
+//  Senkkopf 6.0 mm (90 Grad, Senkung 6.3 mm) bleiben im Boden 3.35 mm,
+//  in Deckel und Seitenplatten 1.35 mm zylindrischer Lochrand stehen;
+//  der Kopf traegt dort auf dem Kegel, nicht auf dem Rest.
 //  Die Wandung um ein selbstschneidendes M3-Gewinde ist mindestens
 //  2.65 mm (Backplane-Dome 8 mm aussen, Saeulen 8 mm tief).
 //
@@ -56,7 +61,7 @@
 // sonst  = ein einzelnes Druckteil in Drucklage. Fertige Druckplatten
 //          mit mehreren Teilen gibt es bewusst nicht - das Anordnen
 //          auf dem Bett macht der Slicer besser (Nutzer 2026-11-26).
-teil = "alle";          // [alle, boden, wand_vorn, wand_hinten, blende, wand_rechts, deckel, probe]
+teil = "alle";          // [alle, boden, wand_vorn, wand_hinten, blende, wand_rechts, deckel, deckel_einsatz, blende_einsatz, probe]
 // Hardware in der Zusammenbau-Ansicht mitzeichnen
 zeige_hardware = true;
 
@@ -107,26 +112,89 @@ steg_z0     = 2.0;      // Stegunterkante ueber der Backplane-Oberseite
 trichter_z  = 10.0;
 trichter_x  = 0.8;
 
-/* [Schrauben und Oeffnungen] */
-m3_kern     = 2.7;      // Kernloch, M3 schneidet sich selbst ein
-m3_frei     = 3.4;
-m3_kopf     = 6.4;      // Senkung fuer Zylinderkopf (nur im Boden)
-min_rest    = 2.0;      // Mindestmaterial unter einer Kopfsenkung
-platte_luft = 0.2;      // Luft der Seitenplatten in y und z (nicht in x)
-blende_fenster_y = [4, 96];   // Fenster Netzteilseite, y von..bis
-blende_fenster_z = [0, 22];   // ... z von..bis (USB-C, Hohlbuchse, Schalter)
-slot5_schlitz = false;  // Schlitz in wand_rechts fuer die Winkelbuchse
-deckel_art  = "luft";   // [luft, offen, zu]
+/* [Schrauben] */
+// Alle von aussen sichtbaren Schrauben (Boden, Deckel, Seitenplatten)
+// sind SENKKOPFSCHRAUBEN und liegen ganz versenkt (Nutzer 2026-12-14).
+// Die Art waehlt Kernloch, Durchgangsloch und Senkung:
+//   metrisch - M3 Senkkopf DIN 7991 / ISO 10642, schneidet sich in den
+//              Kunststoff ein
+//   holz     - kleine Holz-/Spanplattenschraube 3.0 mm
+// Je Art: [Kernloch, Durchgangsloch, Kopfdurchmesser, Senkwinkel]
+schraube    = "metrisch";   // [metrisch, holz]
+SCHRAUBE_METRISCH = [2.7, 3.4, 6.0, 90];
+SCHRAUBE_HOLZ     = [2.4, 3.4, 6.0, 90];
+senk_tiefer = 0.2;      // so weit liegt der Kopf UNTER der Oberflaeche
+senk_spiel  = 0.3;      // Senkung im Durchmesser groesser als der Kopf
+min_rest    = 2.0;      // Mindestmaterial unter dem Kopf (nur Boden geprueft)
 
-/* [Griffoeffnungen im Deckel] */
-// Ueber jedem Steckplatz eine Oeffnung, durch die man die
-// Kartenoberkante fasst. Sie liegt kopffrei (8 mm) unter der
-// Deckelunterseite, der Griffweg ist also 8 + deckel_d = 11 mm tief -
-// deshalb muss die Oeffnung breit genug fuer zwei Finger sein.
-// 16 mm bei 20.32 mm Steckplatz-Teilung lassen 4.3 mm Material stehen.
-griff_x     = 16.0;     // Breite in x (Kartenrichtung)
-griff_y     = 34.0;     // Laenge in y
-griff_r     = 4.0;      // Eckradius der Oeffnung
+S_ = schraube == "holz" ? SCHRAUBE_HOLZ : SCHRAUBE_METRISCH;
+s_kern  = S_[0];
+s_frei  = S_[1];
+s_senk  = S_[2] + senk_spiel;           // Senkungsdurchmesser aussen
+// Tiefe der Senkung: Kegel bis auf das Durchgangsloch plus senk_tiefer
+s_senk_t = (s_senk - s_frei) / 2 / tan(S_[3] / 2) + senk_tiefer;
+
+/* [Oeffnungen] */
+platte_luft = 0.2;      // Luft der Seitenplatten in y und z (nicht in x)
+blende_fenster_z = [0, 22];   // Fenster Netzteilseite, z von..bis
+slot5_schlitz = false;  // Schlitz in wand_rechts fuer die Winkelbuchse
+// einsatz - je Steckplatz eine Oeffnung fuer einen Rasteinsatz
+// offen   - grosse Oeffnung, zu - geschlossen
+deckel_art  = "einsatz";   // [einsatz, offen, zu]
+
+/* [Rasteinsaetze] */
+// Deckel und Blende haben Oeffnungen, in die von aussen ein Einsatz
+// einrastet (Nutzer 2026-12-14). Der Einsatz traegt die Aussparungen
+// fuer die jeweilige Karte bzw. fuer die Stromanschluesse; die
+// Oeffnung selbst bleibt fuer alle gleich.
+//
+// Aufbau: aussen ein Falz (falz_b breit, falz_t tief), in dem die
+// Platte des Einsatzes buendig liegt; darunter die lichte Oeffnung, die
+// der Koerper des Einsatzes ausfuellt. An zwei gegenueberliegenden
+// Kanten haengt je eine Rastzunge nach innen; ihr Haken greift hinter
+// eine Rastkante:
+//   Deckel - eine Leiste unter dem Deckel an jedem Oeffnungsende
+//   Blende - die Stirnseiten der Saeulen der Laengswaende (dort
+//            schliesst das Fenster buendig an die Saeulen an)
+// Zum Loesen die Zungen von innen zusammendruecken.
+einsatz_spiel = 0.15;   // Luft rundum zwischen Einsatz und Oeffnung
+falz_b      = 1.0;
+falz_t      = 1.2;
+zunge_b     = 8.0;      // Breite der Rastzunge
+zunge_d     = 1.0;      // Dicke der Rastzunge (federt)
+haken       = 0.7;      // Hakenueberstand
+haken_h     = 1.5;      // Laenge der Auflaufschraege
+rast_d      = 1.5;      // Dicke der Rastleiste unter dem Deckel
+rast_b      = 10.0;     // Breite der Rastleiste
+rast_t_deckel = 5.0;    // Tiefe der Rastleiste unter der Deckelunterseite
+                        //   (Zunge 6.6 mm, bleibt 1.4 mm ueber der Karte)
+
+// Deckel: lichte Oeffnung je Steckplatz, mittig ueber der Karte
+deckel_oeff_b = 15.0;   // in x; 20.32 - 15 = 5.3 mm Steg (oben 3.3)
+deckel_oeff_l = 86.0;   // in y
+
+// Welcher Einsatz erzeugt wird (teil = "deckel_einsatz")
+//   zu         - geschlossen
+//   luft       - Querschlitze
+//   ausschnitt - Aussparungen aus DECKEL_AUSSCHNITT
+deckel_einsatz = "luft";  // [zu, luft, ausschnitt]
+// Aussparungen fuer eine bestimmte Karte: [y von, y bis, x von, x bis],
+// y wie auf der Karte (0..99.8), x relativ zur Kartenmitte. Werden auf
+// den Einsatz mit 1 mm Rand beschnitten. Der Wert unten ist aus einem
+// Foto GESCHAETZT (Pfostenleiste 2x13 der Karte in Slot 1) - vor dem
+// Druck an der Karte messen.
+DECKEL_AUSSCHNITT = [[23, 63, -6, 6]];
+
+// Blende: das Fenster reicht in y von Saeule zu Saeule.
+// Aussparungen des Blendeneinsatzes fuer die Stromanschluesse:
+// [y Mitte, z Mitte, Breite, Hoehe]. AUS EINEM FOTO GESCHAETZT
+// (Lineal am Fenster, 2026-12-13) - vor dem Druck nachmessen.
+STROM_AUSSCHNITTE = [
+    [84.0, 12.7, 13, 8],    // USB-C
+    [64.0,  8.5, 12, 12],   // Hohlbuchse
+    [46.7, 14.0, 12, 12],   // Schraubklemme
+    [34.0, 13.7,  6, 6],    // LED
+];
 
 $fn = 48;
 
@@ -172,15 +240,19 @@ saeule_y  = 8;          // Tiefe der Saeulen in y (Wandung ums Gewinde)
 LUEFT_X = [12, 29.6, 49.9, 70.2, 92];
 LUEFT_Y = [12 : 15 : 95];
 
-// Luftschlitze im Deckel liegen in zwei Baendern VOR und HINTER den
-// Griffoeffnungen. Die Schlitze des Deckels standen vorher alle 9 mm
-// und die Steckplaetze alle 20.32 mm - in derselben y-Lage waere
-// zwischen Schlitz und Griffoeffnung an mehreren Stellen weniger als
-// 1 mm Material stehen geblieben. Getrennte y-Baender loesen das ohne
-// Ruecksicht auf die x-Lage. 2.5 mm Luft zur Griffoeffnung.
-griff_lueft_l   = 24.4;                 // Schlitzlaenge in y
-GRIFF_LUEFT_Y   = [BP/2 - griff_y/2 - 2.5 - griff_lueft_l/2,
-                   BP/2 + griff_y/2 + 2.5 + griff_lueft_l/2];
+// Luftschlitze im Deckel (deckel_art = "einsatz") nur noch in den
+// Streifen links von Slot 1 und rechts von Slot 4; ueber den Karten
+// liegen die Einsaetze. y 12..88 haelt 3.6 mm Abstand zu den
+// Deckeldomen (bis y = 8.4 bzw. ab 91.4), x laesst je 2 mm zum Falz der
+// Einsatzoeffnungen und zum Kragen.
+DECKEL_LUEFT_X = [5, 93, 99];
+DECKEL_LUEFT_Y = [12, 88];
+
+// Blendenfenster in y: von der Stirnseite der vorderen Saeule bis zur
+// hinteren. Die Stirnseiten sind die Rastkanten des Blendeneinsatzes;
+// die unteren Schrauben der Blende (y = 2.9 / 96.5) liegen damit
+// ausserhalb des Fensters.
+blende_fenster_y = [yi0 + saeule_y, yi1 - saeule_y];
 
 // Teilungsebene der Laengswaende: so weit reicht das tiefste Anbauteil
 // einer Wand nach innen (Deckeldom: 3.5 + 11/2 = 9 mm). 12 mm laesst
@@ -214,10 +286,110 @@ module schlitz_xy(xm, ym, l, b) {
         translate([0,  (l - b)/2]) circle(d = b);
     }
 }
-// Rechteckfenster in einer Wand mit Normale x (z1..z2 / ya..yb)
-module fenster_x(z1, z2, ya, yb, r, xa, xl) {
-    translate([xa, 0, 0]) rotate([0, 90, 0]) linear_extrude(xl)
-        translate([-z2, ya]) rrect(z2 - z1, yb - ya, r);
+// Senkloch fuer eine Senkkopfschraube in einer Platte der Dicke t.
+// Oberflaeche bei z = 0, das Material liegt bei z = -t .. 0, die
+// Schraube kommt von +z. Der Kopf liegt senk_tiefer unter der Flaeche.
+module senkloch(t) {
+    translate([0, 0, -t - 1]) cylinder(d = s_frei, h = t + 2);
+    hull() {
+        translate([0, 0, -s_senk_t]) cylinder(d = s_frei, h = 0.01);
+        translate([0, 0, -senk_tiefer - 0.01]) cylinder(d = s_senk, h = 0.01);
+    }
+    translate([0, 0, -senk_tiefer - 0.01]) cylinder(d = s_senk, h = 1.01);
+}
+
+// ---------------------------------------------------- Rasteinsaetze
+// Alles in Einsatz-Koordinaten (u, v, w): u laengs der Oeffnung (an
+// den u-Enden sitzen die Rastzungen), v quer, w von der Aussenflaeche
+// (w = 0) nach innen. L0 x B0 ist die lichte Oeffnung, D die Dicke der
+// Platte, in der sie sitzt, rt die Tiefe der Rastkante hinter der
+// Platte, zv die Lage der Zungen in v.
+
+// Was aus der Platte herausgeschnitten wird: Oeffnung plus Falz aussen
+module rast_oeffnung(L0, B0, D) {
+    translate([-L0/2, -B0/2, -1]) cube([L0, B0, D + 2]);
+    translate([-L0/2 - falz_b, -B0/2 - falz_b, -1])
+        cube([L0 + 2*falz_b, B0 + 2*falz_b, falz_t + 1]);
+}
+// Rastleisten an den u-Enden, unter der Platte (nur Deckel)
+module rast_leisten(L0, D, rt) {
+    for (s = [-1, 1])
+        translate([s > 0 ? L0/2 : -L0/2 - rast_d, -rast_b/2, D - 0.5])
+            cube([rast_d, rast_b, rt + 0.5]);
+}
+// Rastzunge an der Kante u = e (Aussenseite der Zunge), haengt von der
+// Innenseite des Einsatzes (w = D) nach innen. Der Haken steht nach +u
+// ueber, seine Rastflaeche liegt 0.1 mm hinter der Rastkante (w = D +
+// rt), darunter laeuft die Auflaufschraege auf null aus.
+module rast_zunge(e, D, rt, zv) {
+    lz = rt + 0.1 + haken_h;
+    wc = D + rt + 0.1;
+    translate([e - zunge_d, zv - zunge_b/2, D - 0.01])
+        cube([zunge_d, zunge_b, lz + 0.01]);
+    hull() {
+        translate([e - zunge_d, zv - zunge_b/2, wc - 0.01])
+            cube([zunge_d + haken, zunge_b, 0.01]);
+        translate([e - zunge_d, zv - zunge_b/2, D + lz - 0.01])
+            cube([zunge_d, zunge_b, 0.01]);
+    }
+}
+// Der Einsatz selbst. children() sind die Aussparungen; sie werden auf
+// den Einsatz mit 1 mm Rand beschnitten, damit Rahmen und Zungenwurzel
+// stehen bleiben.
+module rast_einsatz(L0, B0, D, rt, zv) {
+    L = L0 - 2*einsatz_spiel;
+    B = B0 - 2*einsatz_spiel;
+    difference() {
+        union() {
+            translate([-L/2 - falz_b, -B/2 - falz_b, 0])
+                cube([L + 2*falz_b, B + 2*falz_b, falz_t]);
+            translate([-L/2, -B/2, 0]) cube([L, B, D]);
+            rast_zunge(L/2, D, rt, zv);
+            mirror([1, 0, 0]) rast_zunge(L/2, D, rt, zv);
+        }
+        intersection() {
+            translate([-L/2 + 1, -B/2 + 1, -1]) cube([L - 2, B - 2, D + 2]);
+            children();
+        }
+    }
+}
+// Einsatz-Koordinaten -> Gehaeuse: Deckel ueber Steckplatz xc
+module im_deckel(xc) {
+    multmatrix([[0, 1, 0, xc], [1, 0, 0, BP/2],
+                [0, 0, -1, z_top + deckel_d], [0, 0, 0, 1]]) children();
+}
+// Einsatz-Koordinaten -> Gehaeuse: Fenster der Blende
+bl_ym = (blende_fenster_y[0] + blende_fenster_y[1]) / 2;
+bl_zm = (blende_fenster_z[0] + blende_fenster_z[1]) / 2;
+bl_L0 = blende_fenster_y[1] - blende_fenster_y[0];
+bl_B0 = blende_fenster_z[1] - blende_fenster_z[0];
+// Zungen der Blende bei z = 13: dort hat die Saeule (45-Grad-Anlauf bis
+// z = steg_z0 + saeule_y = 10) schon ihre volle Tiefe.
+bl_zv = 13 - bl_zm;
+module in_blende() {
+    multmatrix([[0, 0, 1, x0], [1, 0, 0, bl_ym],
+                [0, 1, 0, bl_zm], [0, 0, 0, 1]]) children();
+}
+
+module deckel_einsatz(art = deckel_einsatz) {
+    rast_einsatz(deckel_oeff_l, deckel_oeff_b, deckel_d, rast_t_deckel, 0) {
+        if (art == "luft")
+            for (u = [-36 : 6 : 36])
+                translate([u, 0, -1]) linear_extrude(deckel_d + 2)
+                    hull() { translate([0, -3]) circle(d = 3);
+                             translate([0,  3]) circle(d = 3); }
+        if (art == "ausschnitt")
+            for (a = DECKEL_AUSSCHNITT)
+                translate([a[0] - BP/2, a[2], -1])
+                    cube([a[1] - a[0], a[3] - a[2], deckel_d + 2]);
+    }
+}
+module blende_einsatz() {
+    rast_einsatz(bl_L0, bl_B0, wand, saeule_x, bl_zv) {
+        for (a = STROM_AUSSCHNITTE)
+            translate([a[0] - bl_ym - a[2]/2, a[1] - bl_zm - a[3]/2, -1])
+                linear_extrude(wand + 2) rrect(a[2], a[3], 1);
+    }
 }
 
 // --------------------------------------------------------- Fuehrungssteg
@@ -292,15 +464,12 @@ module boden() {
             }
             // Abstandsdome fuer die Backplane (M3 schneidet sich ein)
             for (x = BP_LOCH_X) for (y = BP_LOCH_Y)
-                dom(x, y, z_bo_top, dom_h, dom_bp_d, m3_kern, 10);
+                dom(x, y, z_bo_top, dom_h, dom_bp_d, s_kern, 10);
         }
-        // Durchgangsloecher Boden -> Laengswand, Senkung von unten
-        for (p = BODEN_SCHRAUBE) {
-            translate([p[0], p[1], z_bo_bot - 1])
-                cylinder(d = m3_frei, h = boden_d + 2);
-            translate([p[0], p[1], z_bo_bot - 0.01])
-                cylinder(d = m3_kopf, h = boden_d - min_rest);
-        }
+        // Senkloecher Boden -> Laengswand, Kopf von unten versenkt
+        for (p = BODEN_SCHRAUBE)
+            translate([p[0], p[1], z_bo_bot]) mirror([0, 0, 1])
+                senkloch(boden_d);
         // Luftschlitze
         translate([0, 0, z_bo_bot - 1]) linear_extrude(boden_d + 2)
             for (x = [20 : 10 : 85]) schlitz_xy(x, BP/2, 56, 4);
@@ -325,10 +494,10 @@ module rahmen_voll() {
             saeule(xi1 - saeule_x, yi1, -1);      // rechts hinten
             // Gewindedome fuer den Deckel (ragen 2 mm in die Waende)
             for (p = DECKEL_SCHRAUBE)
-                dom(p[0], p[1], z_top - 14, 14, dom_deckel_d, m3_kern, 11);
+                dom(p[0], p[1], z_top - 14, 14, dom_deckel_d, s_kern, 11);
             // Gewindedome fuer die Bodenplatte
             for (p = BODEN_SCHRAUBE)
-                dom(p[0], p[1], z_bo_top, 9, dom_boden_d, m3_kern, 8);
+                dom(p[0], p[1], z_bo_top, 9, dom_boden_d, s_kern, 8);
         }
         // Oeffnung links (blende) und rechts (wand_rechts): die Wand
         // zwischen den Fuehrungswaenden heraus
@@ -339,9 +508,9 @@ module rahmen_voll() {
         // Gewinde fuer die Seitenplatten in die Saeulen
         for (p = PLATTE_SCHRAUBE) {
             translate([xi0 - 0.01, p[0], p[1]]) rotate([0, 90, 0])
-                cylinder(d = m3_kern, h = 8);
+                cylinder(d = s_kern, h = 8);
             translate([xi1 + 0.01, p[0], p[1]]) rotate([0, -90, 0])
-                cylinder(d = m3_kern, h = 8);
+                cylinder(d = s_kern, h = 8);
         }
         // Luftschlitze in den beiden Fuehrungswaenden
         for (x = LUEFT_X) for (zz = [[30, 60], [66, 96], [102, z_top - 8]]) {
@@ -387,15 +556,18 @@ module seitenplatte(seite) {
             cube([wand,
                   (yi1 - yi0) - 2*platte_luft,
                   (z_top - z_bo_top) - 2*platte_luft]);
-        // Fenster fuer USB-C, Hohlbuchse, Schraubklemme, LED, Schalter
+        // Fenster fuer die Stromanschluesse, mit Falz fuer den
+        // Blendeneinsatz
         if (seite < 0)
-            fenster_x(blende_fenster_z[0], blende_fenster_z[1],
-                      blende_fenster_y[0], blende_fenster_y[1], 2,
-                      xa - 1, wand + 2);
-        // Durchgangsloecher, ohne Senkung
+            in_blende() rast_oeffnung(bl_L0, bl_B0, wand);
+        // Senkloecher, Kopf aussen versenkt
         for (p = PLATTE_SCHRAUBE)
-            translate([xa - 1, p[0], p[1]]) rotate([0, 90, 0])
-                cylinder(d = m3_frei, h = wand + 2);
+            if (seite < 0)
+                translate([x0, p[0], p[1]]) rotate([0, -90, 0])
+                    senkloch(wand);
+            else
+                translate([x1, p[0], p[1]]) rotate([0, 90, 0])
+                    senkloch(wand);
         // Luftschlitze: links oberhalb des Fensters, rechts ueber die
         // ganze Hoehe
         for (y = LUEFT_Y)
@@ -425,25 +597,24 @@ module deckel() {
                     translate([p[0], p[1], z_top - kragen - 1])
                         cylinder(d = dom_deckel_d + 2, h = kragen + 2);
             }
+            // Rastleisten fuer die Einsaetze
+            if (deckel_art == "einsatz")
+                for (xc = SLOT_X) im_deckel(xc)
+                    rast_leisten(deckel_oeff_l, deckel_d, rast_t_deckel);
         }
-        // Durchgangsloecher ohne Kopfsenkung: die vollen deckel_d
-        // tragen, die Zylinderkoepfe liegen oben auf. Mit Senkung
-        // blieben darunter nur 0.81 mm stehen (gemessen).
+        // Senkloecher, Kopf oben versenkt
         for (p = DECKEL_SCHRAUBE)
-            translate([p[0], p[1], z_top - 1])
-                cylinder(d = m3_frei, h = deckel_d + 2);
-        if (deckel_art == "luft")
-            translate([0, 0, z_top - kragen - 1])
-                linear_extrude(deckel_d + kragen + 2) {
-                    // Griffoeffnung ueber jedem Steckplatz
-                    for (xc = SLOT_X)
-                        translate([xc - griff_x/2, BP/2 - griff_y/2])
-                            rrect(griff_x, griff_y, griff_r);
-                    // Luftschlitze in den Baendern vor und hinter den
-                    // Griffoeffnungen
-                    for (x = [12 : 9 : 96]) for (ym = GRIFF_LUEFT_Y)
-                        schlitz_xy(x, ym, griff_lueft_l, 4);
-                }
+            translate([p[0], p[1], z_top + deckel_d]) senkloch(deckel_d);
+        if (deckel_art == "einsatz") {
+            // Oeffnung mit Falz ueber jedem Steckplatz
+            for (xc = SLOT_X) im_deckel(xc)
+                rast_oeffnung(deckel_oeff_l, deckel_oeff_b, deckel_d);
+            // Luftschlitze in den Streifen neben den Karten
+            translate([0, 0, z_top - 1]) linear_extrude(deckel_d + 2)
+                for (x = DECKEL_LUEFT_X)
+                    translate([x, (DECKEL_LUEFT_Y[0] + DECKEL_LUEFT_Y[1])/2])
+                        schlitz_xy(0, 0, DECKEL_LUEFT_Y[1] - DECKEL_LUEFT_Y[0], 4);
+        }
         if (deckel_art == "offen")
             translate([0, 0, z_top - kragen - 1])
                 linear_extrude(deckel_d + kragen + 2)
@@ -469,7 +640,7 @@ module probe() {
         translate([30, 0, 0]) cube([14, 14, 4]);    // Sockel
         translate([37, 7, 4]) difference() {        // Dom wie im Boden
             cylinder(d = dom_bp_d, h = 12);
-            translate([0, 0, 2]) cylinder(d = m3_kern, h = 10.1);
+            translate([0, 0, 2]) cylinder(d = s_kern, h = 10.1);
         }
     }
 }
@@ -501,6 +672,9 @@ module assembly() {
     color("lightsteelblue") blende();
     color("lightsteelblue") wand_rechts();
     color("gainsboro")      deckel();
+    if (deckel_art == "einsatz")
+        for (xc = SLOT_X) color("dimgray") im_deckel(xc) deckel_einsatz();
+    color("dimgray") in_blende() blende_einsatz();
     if (zeige_hardware) {
         backplane_dummy();
         for (xc = SLOT_X) karte_dummy(xc);
@@ -536,6 +710,18 @@ module druck_deckel() {
     translate([-x0, y1, z_top + deckel_d]) rotate([180, 0, 0]) deckel();
 }
 
+// Einsaetze liegen mit der Aussenflaeche auf dem Bett, die Zungen zeigen
+// nach oben. Die Rastflaeche des Hakens ist dabei ein Ueberhang von
+// haken = 0.7 mm - ohne Stuetzen druckbar.
+module druck_deckel_einsatz() {
+    translate([deckel_oeff_l/2 + falz_b + 1, deckel_oeff_b/2 + falz_b + 1, 0])
+        deckel_einsatz();
+}
+module druck_blende_einsatz() {
+    translate([bl_L0/2 + falz_b + 1, bl_B0/2 + falz_b + 1, 0])
+        blende_einsatz();
+}
+
 if (teil == "alle")             assembly();
 else if (teil == "boden")       druck_boden();
 else if (teil == "wand_vorn")   druck_wand_vorn();
@@ -543,4 +729,6 @@ else if (teil == "wand_hinten") druck_wand_hinten();
 else if (teil == "blende")      druck_blende();
 else if (teil == "wand_rechts") druck_wand_rechts();
 else if (teil == "deckel")      druck_deckel();
+else if (teil == "deckel_einsatz") druck_deckel_einsatz();
+else if (teil == "blende_einsatz") druck_blende_einsatz();
 else if (teil == "probe")       probe();

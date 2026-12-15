@@ -926,3 +926,19 @@ Nicht geprueft: alles am gedruckten Teil (TODO 11, 17, 18).
 Zeitstempel: die Eintraege 2026-12-14 14:05, 14:22 und 15:36 stehen in
 UTC (date der Git Bash), nicht in Lokalzeit (MEZ, +1 h); nicht
 umgerechnet. Dieser Eintrag steht in Lokalzeit.
+
+============================================================
+2026-12-15 14:01
+============================================================
+erzeuge_bilder.sh, erzeuge_thingiverse.sh und pruefe_geometrie.py in git ausfuehrbar; .gitattributes mit eol=lf fuer *.sh.
+
+Prompt: "ja, Skripte ausführbar machen"
+
+Die drei Skripte aus dem Branch claude/youthful-fermi-bjvyak standen mit
+Modus 100644 im Repository; "./erzeuge_bilder.sh" aus der README lief
+damit nach einem Auschecken unter Linux nicht. Modus jetzt 100755
+(git update-index --chmod=+x). Neue .gitattributes "*.sh text eol=lf",
+damit core.autocrlf=true unter Windows keine CRLF in die Shell-Skripte
+bringt; beide Skripte sind im Index und in der Arbeitskopie LF
+(git ls-files --eol), der Inhalt bleibt unveraendert.
+Nicht geprueft: Aufruf auf einem Linux-Rechner.
